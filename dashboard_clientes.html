@@ -65,7 +65,7 @@
                     <div class="stat-icono"><i data-lucide="user-plus" class="icono"></i></div>
                     <div>
                         <span class="stat-label">Nuevos este mes</span>
-                        <strong class="stat-valor">12</strong>
+                        <strong class="stat-valor" id="nuevosMes">0</strong>
                     </div>
                 </article>
 
@@ -73,7 +73,7 @@
                     <div class="stat-icono"><i data-lucide="paw-print" class="icono"></i></div>
                     <div>
                         <span class="stat-label">Clientes con mascotas</span>
-                        <strong class="stat-valor">147</strong>
+                        <strong class="stat-valor" id="conMascotas">0</strong>
                     </div>
                 </article>
             </section>
@@ -193,8 +193,8 @@
                 </div>
 
                 <div class="campo">
-                    <label for="clienteDocumento">Cédula o NIT</label>
-                    <input type="text" id="clienteDocumento" name="documento" maxlength="30"
+                    <label for="clienteDocumento">Cédula o NIT <span class="req">*</span></label>
+                    <input type="text" id="clienteDocumento" name="documento" required maxlength="30"
                            inputmode="numeric" placeholder="Ej: 900.123.456-7">
                 </div>
 
@@ -246,7 +246,7 @@
             <div class="form-grid">
                 <div class="campo campo-ancho">
                     <label for="mascotaCliente">Dueño (cliente) <span class="req">*</span></label>
-                    <select id="mascotaCliente" name="cliente_id" required>
+                    <select id="mascotaCliente" name="cliente" required>
                         <option value="">Selecciona un cliente…</option>
                     </select>
                 </div>

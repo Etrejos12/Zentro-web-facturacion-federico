@@ -14,6 +14,8 @@ if (!session) {
 function iniciar() {
     const cuerpoTabla = document.querySelector('.tabla tbody')
     const totalClientes = document.getElementById('totalClientes')
+    const nuevosMes = document.getElementById('nuevosMes')
+    const conMascotas = document.getElementById('conMascotas')
     const resumenLista = document.getElementById('resumenLista')
 
     const modalCliente = document.getElementById('modalCliente')
@@ -57,27 +59,46 @@ function iniciar() {
     }
 
     // ---------- 3. Leer clientes de la base ----------
+    // Cada cliente queda como { documento, nombre_completo, telefono, email, direccion, created_at, mascotas }
+    // donde "mascotas" es un número que calculamos aquí.
     let clientes = []
 
     async function cargarClientes() {
-        const { data, error } = await supabase
-            .from('clientes')
-            .select('id, nombre, documento, telefono, correo, created_at, mascotas(count)')
-            .order('nombre', { ascending: true })
+        // Las dos consultas son independientes: se lanzan a la vez y se espera a que terminen ambas
+        const [resClientes, resMascotas] = await Promise.all([
+            supabase
+                .from('clientes')
+                .select('documento, nombre_completo, telefono, email, direccion, created_at')
+                .order('nombre_completo', { ascending: true }),
+            supabase.from('mascotas').select('documento_cliente')
+        ])
 
-        if (error) {
-            console.error(error)
+        if (resClientes.error || resMascotas.error) {
+            console.error(resClientes.error || resMascotas.error)
             resumenLista.textContent = 'No se pudieron cargar los clientes.'
             return
         }
 
-        clientes = data
+        // Una mascota pertenece a un cliente cuando documento_cliente == documento del cliente.
+        // Se cuenta cuántas mascotas hay por documento: { '123': 2, '456': 1 }
+        const conteo = {}
+        for (const m of resMascotas.data) {
+            conteo[m.documento_cliente] = (conteo[m.documento_cliente] ?? 0) + 1
+        }
+
+        clientes = resClientes.data.map((c) => ({ ...c, mascotas: conteo[c.documento] ?? 0 }))
         pintarTabla()
         llenarSelectClientes()
     }
 
     function pintarTabla() {
+        const hoy = new Date()
         totalClientes.textContent = clientes.length
+        conMascotas.textContent = clientes.filter((c) => c.mascotas > 0).length
+        nuevosMes.textContent = clientes.filter((c) => {
+            const f = new Date(c.created_at)
+            return f.getMonth() === hoy.getMonth() && f.getFullYear() === hoy.getFullYear()
+        }).length
         resumenLista.textContent =
             clientes.length === 1 ? 'Mostrando 1 cliente' : `Mostrando ${clientes.length} clientes`
 
@@ -87,13 +108,15 @@ function iniciar() {
             return
         }
 
-        cuerpoTabla.innerHTML = clientes.map((c) => `
+        cuerpoTabla.innerHTML = clientes.map((c) => {
+            const nombre = c.nombre_completo ?? c.documento   // si no tiene nombre, se muestra el documento
+            return `
             <tr>
-                <td><div class="cliente"><span class="avatar">${escapar(iniciales(c.nombre))}</span>${escapar(c.nombre)}</div></td>
-                <td>${escapar(c.documento ?? '—')}</td>
+                <td><div class="cliente"><span class="avatar">${escapar(iniciales(nombre))}</span>${escapar(nombre)}</div></td>
+                <td>${escapar(c.documento)}</td>
                 <td>${escapar(c.telefono ?? '—')}</td>
-                <td>${escapar(c.correo ?? '—')}</td>
-                <td><span class="chip-mascotas"><i data-lucide="paw-print" class="icono"></i>${c.mascotas[0]?.count ?? 0}</span></td>
+                <td>${escapar(c.email ?? '—')}</td>
+                <td><span class="chip-mascotas"><i data-lucide="paw-print" class="icono"></i>${c.mascotas}</span></td>
                 <td>${fechaCorta(c.created_at)}</td>
                 <td>
                     <div class="acciones">
@@ -102,17 +125,21 @@ function iniciar() {
                         <button type="button" class="icon-btn" title="Eliminar"><i data-lucide="trash-2" class="icono"></i></button>
                     </div>
                 </td>
-            </tr>`).join('')
+            </tr>`
+        }).join('')
 
         // Los iconos nuevos son etiquetas <i data-lucide>: hay que pedirle a Lucide que los dibuje
         if (window.lucide) lucide.createIcons()
     }
 
-    function llenarSelectClientes(seleccionarId = '') {
+    // El "dueño" de una mascota se elige por su documento (así lo enlaza tu tabla)
+    function llenarSelectClientes(seleccionarDocumento = '') {
         selectCliente.innerHTML =
             '<option value="">Selecciona un cliente…</option>' +
-            clientes.map((c) => `<option value="${c.id}">${escapar(c.nombre)}</option>`).join('')
-        selectCliente.value = seleccionarId
+            clientes.map((c) =>
+                `<option value="${escapar(c.documento)}">${escapar(c.nombre_completo ?? '')} (${escapar(c.documento)})</option>`
+            ).join('')
+        selectCliente.value = seleccionarDocumento
     }
 
     // ---------- 4. Abrir y cerrar las ventanas ----------
@@ -152,11 +179,22 @@ function iniciar() {
         const agregarMascota = boton.dataset.siguiente === 'mascota'
         boton.disabled = true
 
-        const { data, error } = await supabase
-            .from('clientes')
-            .insert(leerFormulario(formCliente))   // user_id y created_at los pone la base
-            .select('id')                          // pedimos de vuelta el id del cliente creado
-            .single()
+        const f = leerFormulario(formCliente)
+
+        if (!f.documento || !f.nombre) {
+            boton.disabled = false
+            mostrarError(errorCliente, 'El documento y el nombre son obligatorios.')
+            return
+        }
+
+        // Izquierda: columna de TU tabla. Derecha: campo del formulario (su atributo name).
+        const { error } = await supabase.from('clientes').insert({
+            documento: f.documento,
+            nombre_completo: f.nombre,
+            telefono: f.telefono,
+            email: f.correo,
+            direccion: f.direccion
+        })
 
         boton.disabled = false
 
@@ -175,7 +213,7 @@ function iniciar() {
         await cargarClientes()
 
         if (agregarMascota) {
-            llenarSelectClientes(data.id)   // deja al cliente recién creado ya elegido
+            llenarSelectClientes(f.documento)   // deja al cliente recién creado ya elegido
             modalMascota.showModal()
         }
     })
@@ -188,7 +226,18 @@ function iniciar() {
         const boton = e.submitter
         boton.disabled = true
 
-        const { error } = await supabase.from('mascotas').insert(leerFormulario(formMascota))
+        const f = leerFormulario(formMascota)
+
+        // Dos columnas de tu tabla llevan espacio en el nombre: se escriben entre comillas
+        const { error } = await supabase.from('mascotas').insert({
+            documento_cliente: f.cliente,
+            'nombre paciente': f.nombre,
+            'fecha nacimiento': f.fecha_nacimiento,
+            especie: f.especie,
+            raza: f.raza,
+            sexo: f.sexo,
+            microchip: f.microchip
+        })
 
         boton.disabled = false
 
