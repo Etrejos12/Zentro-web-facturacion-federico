@@ -1,0 +1,116 @@
+/* ============================================================
+   Ventanas emergentes (<dialog>) y formularios
+   ============================================================ */
+
+.modal {
+    width: min(680px, calc(100% - 32px));   /* 680px de ancho máximo, con 16px de aire a cada lado en celular */
+    max-height: calc(100dvh - 32px);        /* nunca más alta que la pantalla */
+    margin: auto;                           /* centra la ventana en la pantalla */
+    padding: 0;                             /* el relleno lo ponen las secciones internas */
+    overflow: auto;                         /* si no cabe, la ventana se desplaza por dentro */
+    color: var(--arena);
+    color-scheme: dark;                     /* calendario y selectores del navegador en oscuro */
+
+    background: rgba(15, 43, 36, 0.90);
+    backdrop-filter: blur(20px) saturate(130%);
+    -webkit-backdrop-filter: blur(20px) saturate(130%);
+    border: 1px solid rgba(199, 184, 155, 0.30);
+    border-radius: 20px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+/* ::backdrop es la capa que cubre el resto de la página mientras la ventana está abierta */
+.modal::backdrop {
+    background: rgba(11, 13, 13, 0.65);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+.modal-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 20px 24px;
+    border-bottom: 1px solid rgba(199, 184, 155, 0.20);
+}
+
+.modal-cabecera h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+.modal-cuerpo {
+    padding: 24px;
+}
+
+.modal-nota {
+    margin-bottom: 20px;
+    color: var(--salvia);
+    font-size: 0.9rem;
+}
+
+/* Rejilla de 2 columnas para los campos */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.form-grid .campo {
+    margin-bottom: 0;           /* el espacio ya lo da el gap de la rejilla */
+}
+
+.form-grid .campo-ancho {
+    grid-column: 1 / -1;        /* ocupa de la primera a la última columna */
+}
+
+.modal select {
+    width: 100%;
+}
+
+.req {
+    color: #f1b4a8;
+}
+
+.form-error {
+    margin-top: 16px;
+    padding: 10px 14px;
+    color: #f1b4a8;
+    font-size: 0.9rem;
+    background: rgba(241, 180, 168, 0.10);
+    border: 1px solid rgba(241, 180, 168, 0.35);
+    border-radius: 12px;
+}
+
+.modal-pie {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.modal-pie .btn[disabled] {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+@media (max-width: 520px) {
+    .modal-cabecera,
+    .modal-cuerpo {
+        padding: 16px;
+    }
+
+    .form-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .modal-pie .btn {
+        flex: 1 1 100%;
+        justify-content: center;
+    }
+}
