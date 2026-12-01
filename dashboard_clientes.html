@@ -83,9 +83,6 @@
                 <div class="listado-header">
                     <h2><i data-lucide="users" class="icono"></i>Listado de clientes</h2>
                     <div class="listado-botones">
-                        <button type="button" class="btn btn-secundario">
-                            <i data-lucide="cloud-upload" class="icono"></i>Importar (CSV)
-                        </button>
                         <button type="button" class="btn btn-secundario" id="btnNuevaMascota">
                             <i data-lucide="paw-print" class="icono"></i>Nueva mascota
                         </button>
@@ -100,12 +97,6 @@
                         <i data-lucide="search" class="icono"></i>
                         <input type="search" id="buscador" placeholder="Buscar por nombre, cédula o teléfono...">
                     </div>
-
-                    <select id="filtro">
-                        <option value="todos">Todos los clientes</option>
-                        <option value="mascotas">Con mascotas</option>
-                        <option value="sin">Sin mascotas</option>
-                    </select>
 
                     <select id="orden">
                         <option value="az">Ordenar por: Nombre (A - Z)</option>
@@ -210,13 +201,6 @@
                            placeholder="Ej: contacto@correo.com">
                 </div>
 
-                <div class="campo campo-ancho">
-                    <label for="clienteDireccion">Dirección</label>
-                    <input type="text" id="clienteDireccion" name="direccion" maxlength="160"
-                           placeholder="Ej: Vereda El Porvenir, Municipio">
-                </div>
-            </div>
-
             <p class="form-error" id="errorCliente" role="alert" hidden></p>
 
             <div class="modal-pie">
@@ -262,11 +246,6 @@
                     <select id="mascotaEspecie" name="especie">
                         <option value="">Sin especificar</option>
                         <option>Equino</option>
-                        <option>Bovino</option>
-                        <option>Canino</option>
-                        <option>Felino</option>
-                        <option>Porcino</option>
-                        <option>Ovino / Caprino</option>
                         <option>Otro</option>
                     </select>
                 </div>
@@ -288,11 +267,6 @@
                 <div class="campo">
                     <label for="mascotaNacimiento">Fecha de nacimiento</label>
                     <input type="date" id="mascotaNacimiento" name="fecha_nacimiento">
-                </div>
-
-                <div class="campo">
-                    <label for="mascotaChip">Microchip</label>
-                    <input type="text" id="mascotaChip" name="microchip" maxlength="40" placeholder="N.° del chip">
                 </div>
             </div>
 

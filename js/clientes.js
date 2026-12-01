@@ -68,7 +68,7 @@ function iniciar() {
         const [resClientes, resMascotas] = await Promise.all([
             supabase
                 .from('clientes')
-                .select('documento, nombre_completo, telefono, email, direccion, created_at')
+                .select('documento, nombre_completo, telefono, email, created_at')
                 .order('nombre_completo', { ascending: true }),
             supabase.from('mascotas').select('documento_cliente')
         ])
@@ -166,9 +166,6 @@ function iniciar() {
         })
     }
 
-    // La fecha de nacimiento no puede ser futura
-    document.getElementById('mascotaNacimiento').max = new Date().toISOString().slice(0, 10)
-
     // ---------- 5. Guardar cliente ----------
     formCliente.addEventListener('submit', async (e) => {
         e.preventDefault()
@@ -193,7 +190,6 @@ function iniciar() {
             nombre_completo: f.nombre,
             telefono: f.telefono,
             email: f.correo,
-            direccion: f.direccion
         })
 
         boton.disabled = false
@@ -233,10 +229,6 @@ function iniciar() {
             documento_cliente: f.cliente,
             'nombre paciente': f.nombre,
             'fecha nacimiento': f.fecha_nacimiento,
-            especie: f.especie,
-            raza: f.raza,
-            sexo: f.sexo,
-            microchip: f.microchip
         })
 
         boton.disabled = false
