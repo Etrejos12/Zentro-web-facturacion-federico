@@ -1184,3 +1184,78 @@ option {
         display: none;
     }
 }
+
+/* ---------- Secciones "en construcción" ---------- */
+
+.construccion {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;                    /* aire entre la imagen y el texto */
+    padding: 32px 24px;
+}
+
+.construccion-img {
+    flex-shrink: 0;               /* la imagen no se aplasta si falta espacio */
+    width: auto;
+    max-width: 100%;
+    height: clamp(180px, 34vh, 320px);   /* alto entre 180px y 320px según la pantalla */
+}
+
+.construccion-texto {
+    max-width: 420px;
+}
+
+.construccion-texto h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    color: var(--arena);
+    font-size: 1.4rem;
+    font-weight: 600;
+}
+
+.construccion-texto p {
+    color: var(--salvia);
+    font-size: 1.05rem;
+    line-height: 1.5;
+}
+
+.construccion-sub {
+    margin: 10px 0 20px;
+    font-size: 0.95rem;
+}
+
+/* Un enlace <a> con clase .btn se ve como los botones del panel */
+a.btn {
+    color: var(--carbon);
+    font-weight: 600;
+    text-decoration: none;
+    background: linear-gradient(135deg, var(--arena), var(--salvia));
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(199, 184, 155, 0.25);
+    transition: 0.25s;
+}
+
+a.btn:hover {
+    transform: translateY(-2px);
+}
+
+@media (max-width: 700px) {
+    .construccion {
+        flex-direction: column;   /* en celular: imagen arriba, texto abajo */
+        gap: 20px;
+        text-align: center;
+    }
+
+    .construccion-texto h2 {
+        display: block;           /* el icono se queda pegado al título, centrado */
+    }
+
+    .construccion-texto h2 .icono {
+        display: inline-block;
+        margin-right: 8px;
+        vertical-align: -3px;
+    }
+}
