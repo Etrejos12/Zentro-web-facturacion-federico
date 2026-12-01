@@ -7,7 +7,6 @@
     <link rel="stylesheet" href="css/modal.css">
     <link rel="stylesheet" href="css/responsive.css">
     <script type="module" src="js/responsive.js"></script>
-    <script type="module" src="js/dashboard.js"></script>
     <title>Clientes</title>
 </head>
 <body>
@@ -72,7 +71,7 @@
                 <article class="vidrio stat-card">
                     <div class="stat-icono"><i data-lucide="paw-print" class="icono"></i></div>
                     <div>
-                        <span class="stat-label">Clientes con mascotas</span>
+                        <span class="stat-label">Clientes con ejemplares</span>
                         <strong class="stat-valor" id="conMascotas">0</strong>
                     </div>
                 </article>
@@ -84,7 +83,7 @@
                     <h2><i data-lucide="users" class="icono"></i>Listado de clientes</h2>
                     <div class="listado-botones">
                         <button type="button" class="btn btn-secundario" id="btnNuevaMascota">
-                            <i data-lucide="paw-print" class="icono"></i>Nueva mascota
+                            <i data-lucide="paw-print" class="icono"></i>Nuevo ejemplar
                         </button>
                         <button type="button" class="btn" id="btnNuevoCliente">
                             <i data-lucide="plus" class="icono"></i>Nuevo cliente
@@ -113,7 +112,7 @@
                                 <th>Documento</th>
                                 <th>Teléfono</th>
                                 <th>Correo</th>
-                                <th>Mascotas</th>
+                                <th>Ejemplares</th>
                                 <th>Fecha de registro</th>
                                 <th>Acciones</th>
                             </tr>
@@ -207,7 +206,7 @@
             <div class="modal-pie">
                 <button type="button" class="btn btn-secundario" data-cerrar>Cancelar</button>
                 <button type="submit" class="btn btn-secundario" data-siguiente="mascota">
-                    <i data-lucide="paw-print" class="icono"></i>Guardar y agregar mascota
+                    <i data-lucide="paw-print" class="icono"></i>Guardar y agregar ejemplar
                 </button>
                 <button type="submit" class="btn">
                     <i data-lucide="save" class="icono"></i>Guardar cliente
@@ -216,10 +215,10 @@
         </form>
     </dialog>
 
-    <!-- ===== Ventana: nueva mascota ===== -->
+    <!-- ===== Ventana: nuevo ejemplar ===== -->
     <dialog class="modal" id="modalMascota" aria-labelledby="tituloMascota">
         <div class="modal-cabecera">
-            <h2 id="tituloMascota"><i data-lucide="paw-print" class="icono"></i>Nueva mascota</h2>
+            <h2 id="tituloMascota"><i data-lucide="paw-print" class="icono"></i>Nuevo ejemplar</h2>
             <button type="button" class="icon-btn" data-cerrar aria-label="Cerrar ventana">
                 <i data-lucide="x" class="icono"></i>
             </button>
@@ -276,7 +275,7 @@
             <div class="modal-pie">
                 <button type="button" class="btn btn-secundario" data-cerrar>Cancelar</button>
                 <button type="submit" class="btn">
-                    <i data-lucide="save" class="icono"></i>Guardar mascota
+                    <i data-lucide="save" class="icono"></i>Guardar ejemplar
                 </button>
             </div>
         </form>

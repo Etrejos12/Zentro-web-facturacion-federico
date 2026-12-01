@@ -1,5 +1,6 @@
 // Página de inicio: números del resumen leídos desde Supabase.
 import { supabase } from './supabase.js'
+import { iniciarModales } from './modales.js'
 
 // Sin sesión no hay permiso para leer: se devuelve al login
 const { data: { session } } = await supabase.auth.getSession()
@@ -8,6 +9,7 @@ if (!session) {
     window.location.replace('index.html')
 } else {
     cargarResumen()
+    iniciarAccionesRapidas()
 }
 
 // Cuenta filas de una tabla sin traerlas: count 'exact' pide el número,
@@ -44,4 +46,21 @@ async function cargarResumen() {
 
     escribir('totalClientes', clientes)
     escribir('facturasMes', facturasMes)
+}
+
+// Las acciones rápidas de crear cliente y ejemplar abren la ventana emergente en esta misma página
+function iniciarAccionesRapidas() {
+    // Al guardar, se vuelven a calcular los números del resumen
+    const { abrirCliente, abrirEjemplar } = iniciarModales({ alGuardar: cargarResumen })
+
+    // Los accesos son enlaces <a href="#">: preventDefault evita que el navegador salte al inicio de la página
+    document.getElementById('accionNuevoCliente').addEventListener('click', (e) => {
+        e.preventDefault()
+        abrirCliente()
+    })
+
+    document.getElementById('accionNuevoEjemplar').addEventListener('click', (e) => {
+        e.preventDefault()
+        abrirEjemplar()
+    })
 }

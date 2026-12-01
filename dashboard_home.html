@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/modal.css">
     <link rel="stylesheet" href="css/responsive.css">
     <script type="module" src="js/responsive.js"></script>
     <script type="module" src="js/dashboard.js"></script>
@@ -77,7 +78,7 @@
                     <h3><i data-lucide="zap" class="icono"></i>Acciones rápidas</h3>
                     <div class="acciones-lista">
 
-                        <a href="dashboard_clientes.html" class="mini vidrio-interno">
+                        <a href="#" class="mini vidrio-interno" id="accionNuevoCliente">
                             <span class="mini-icono"><i data-lucide="user-plus" class="icono"></i></span>
                             <span class="mini-cuerpo">
                                 <span class="mini-titulo">Nuevo cliente</span>
@@ -85,11 +86,11 @@
                             </span>
                         </a>
 
-                        <a href="#" class="mini vidrio-interno">
+                        <a href="#" class="mini vidrio-interno" id="accionNuevoEjemplar">
                             <span class="mini-icono"><i data-lucide="paw-print" class="icono"></i></span>
                             <span class="mini-cuerpo">
-                                <span class="mini-titulo">Nuevo paciente</span>
-                                <span class="mini-texto">Registrar mascota</span>
+                                <span class="mini-titulo">Nuevo ejemplar</span>
+                                <span class="mini-texto">Registrar ejemplar</span>
                             </span>
                         </a>
 
@@ -146,6 +147,124 @@
 
         </main>
     </div>
+
+    <!-- ===== Ventana: nuevo cliente ===== -->
+    <dialog class="modal" id="modalCliente" aria-labelledby="tituloCliente">
+        <div class="modal-cabecera">
+            <h2 id="tituloCliente"><i data-lucide="user-plus" class="icono"></i>Nuevo cliente</h2>
+            <button type="button" class="icon-btn" data-cerrar aria-label="Cerrar ventana">
+                <i data-lucide="x" class="icono"></i>
+            </button>
+        </div>
+
+        <form class="modal-cuerpo" id="formCliente" autocomplete="off">
+            <p class="modal-nota">Los campos con <span class="req">*</span> son obligatorios.</p>
+
+            <div class="form-grid">
+                <div class="campo campo-ancho">
+                    <label for="clienteNombre">Nombre completo o razón social <span class="req">*</span></label>
+                    <input type="text" id="clienteNombre" name="nombre" required maxlength="120"
+                           placeholder="Ej: Hacienda La Esperanza">
+                </div>
+
+                <div class="campo">
+                    <label for="clienteDocumento">Cédula o NIT <span class="req">*</span></label>
+                    <input type="text" id="clienteDocumento" name="documento" required maxlength="30"
+                           inputmode="numeric" placeholder="Ej: 900.123.456-7">
+                </div>
+
+                <div class="campo">
+                    <label for="clienteTelefono">Teléfono</label>
+                    <input type="tel" id="clienteTelefono" name="telefono" maxlength="20"
+                           placeholder="Ej: 300 123 4567">
+                </div>
+
+                <div class="campo campo-ancho">
+                    <label for="clienteCorreo">Correo electrónico</label>
+                    <input type="email" id="clienteCorreo" name="correo" maxlength="120"
+                           placeholder="Ej: contacto@correo.com">
+                </div>
+            </div>
+
+            <p class="form-error" id="errorCliente" role="alert" hidden></p>
+
+            <div class="modal-pie">
+                <button type="button" class="btn btn-secundario" data-cerrar>Cancelar</button>
+                <button type="submit" class="btn btn-secundario" data-siguiente="mascota">
+                    <i data-lucide="paw-print" class="icono"></i>Guardar y agregar ejemplar
+                </button>
+                <button type="submit" class="btn">
+                    <i data-lucide="save" class="icono"></i>Guardar cliente
+                </button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- ===== Ventana: nuevo ejemplar ===== -->
+    <dialog class="modal" id="modalMascota" aria-labelledby="tituloMascota">
+        <div class="modal-cabecera">
+            <h2 id="tituloMascota"><i data-lucide="paw-print" class="icono"></i>Nuevo ejemplar</h2>
+            <button type="button" class="icon-btn" data-cerrar aria-label="Cerrar ventana">
+                <i data-lucide="x" class="icono"></i>
+            </button>
+        </div>
+
+        <form class="modal-cuerpo" id="formMascota" autocomplete="off">
+            <p class="modal-nota">Los campos con <span class="req">*</span> son obligatorios.</p>
+
+            <div class="form-grid">
+                <div class="campo campo-ancho">
+                    <label for="mascotaCliente">Dueño (cliente) <span class="req">*</span></label>
+                    <select id="mascotaCliente" name="cliente" required>
+                        <option value="">Selecciona un cliente…</option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="mascotaNombre">Nombre <span class="req">*</span></label>
+                    <input type="text" id="mascotaNombre" name="nombre" required maxlength="60"
+                           placeholder="Ej: Sueño Millonario">
+                </div>
+
+                <div class="campo">
+                    <label for="mascotaEspecie">Especie</label>
+                    <select id="mascotaEspecie" name="especie">
+                        <option value="">Sin especificar</option>
+                        <option>Equino</option>
+                        <option>Otro</option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="mascotaRaza">Raza</label>
+                    <input type="text" id="mascotaRaza" name="raza" maxlength="60" placeholder="Ej: Criollo">
+                </div>
+
+                <div class="campo">
+                    <label for="mascotaSexo">Sexo</label>
+                    <select id="mascotaSexo" name="sexo">
+                        <option value="">Sin especificar</option>
+                        <option>Macho</option>
+                        <option>Hembra</option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="mascotaNacimiento">Fecha de nacimiento</label>
+                    <input type="date" id="mascotaNacimiento" name="fecha_nacimiento">
+                </div>
+            </div>
+
+            <p class="form-error" id="errorMascota" role="alert" hidden></p>
+
+            <div class="modal-pie">
+                <button type="button" class="btn btn-secundario" data-cerrar>Cancelar</button>
+                <button type="submit" class="btn">
+                    <i data-lucide="save" class="icono"></i>Guardar ejemplar
+                </button>
+            </div>
+        </form>
+    </dialog>
 
     <script src="https://unpkg.com/lucide@latest"></script>
     <script>lucide.createIcons();</script>
