@@ -102,7 +102,7 @@
                             </span>
                         </a>
 
-                        <a href="#" class="mini vidrio-interno">
+                        <a href="#" class="mini vidrio-interno" id="accionServicios">
                             <span class="mini-icono"><i data-lucide="wrench" class="icono"></i></span>
                             <span class="mini-cuerpo">
                                 <span class="mini-titulo">Servicios</span>
@@ -261,6 +261,63 @@
                 <button type="button" class="btn btn-secundario" data-cerrar>Cancelar</button>
                 <button type="submit" class="btn">
                     <i data-lucide="save" class="icono"></i>Guardar ejemplar
+                </button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- ===== Ventana: servicios (lista, nuevo y editar) ===== -->
+    <dialog class="modal" id="modalServicios" aria-labelledby="tituloServicios">
+        <div class="modal-cabecera">
+            <h2 id="tituloServicios"><i data-lucide="wrench" class="icono"></i><span id="textoTituloServicios">Servicios</span></h2>
+            <button type="button" class="icon-btn" data-cerrar aria-label="Cerrar ventana">
+                <i data-lucide="x" class="icono"></i>
+            </button>
+        </div>
+
+        <!-- Vista 1: lista de servicios existentes -->
+        <div class="modal-cuerpo" id="vistaListaServicios">
+            <div class="servicios-barra">
+                <input type="search" id="buscarServicio" placeholder="Buscar servicio…" aria-label="Buscar servicio">
+                <button type="button" class="btn" id="btnNuevoServicio">
+                    <i data-lucide="plus" class="icono"></i>Nuevo servicio
+                </button>
+            </div>
+            <ul class="servicios-lista" id="listaServicios"></ul>
+        </div>
+
+        <!-- Vista 2: formulario para crear o editar -->
+        <form class="modal-cuerpo" id="formServicio" autocomplete="off" hidden>
+            <input type="hidden" name="id">
+
+            <div class="form-grid">
+                <div class="campo campo-ancho">
+                    <label for="servicioNombre">Nombre del servicio <span class="req">*</span></label>
+                    <input type="text" id="servicioNombre" name="nombre" required maxlength="120"
+                           placeholder="Ej: Lavado uterino">
+                </div>
+
+                <div class="campo campo-ancho">
+                    <label for="servicioPrecio">Precio (COP)</label>
+                    <input type="number" id="servicioPrecio" name="precio" min="0" step="1"
+                           inputmode="numeric" placeholder="Ej: 120000">
+                </div>
+
+                <div class="campo campo-ancho">
+                    <label for="servicioDescripcion">Descripción</label>
+                    <textarea id="servicioDescripcion" name="descripcion" maxlength="400"
+                              placeholder="Qué incluye el servicio (opcional)"></textarea>
+                </div>
+            </div>
+
+            <p class="form-error" id="errorServicio" role="alert" hidden></p>
+
+            <div class="modal-pie">
+                <button type="button" class="btn btn-secundario" id="btnVolverServicios">
+                    <i data-lucide="arrow-left" class="icono"></i>Volver a la lista
+                </button>
+                <button type="submit" class="btn">
+                    <i data-lucide="save" class="icono"></i>Guardar servicio
                 </button>
             </div>
         </form>

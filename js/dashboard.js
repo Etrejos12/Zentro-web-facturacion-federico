@@ -1,6 +1,7 @@
 // Página de inicio: números del resumen leídos desde Supabase.
 import { supabase } from './supabase.js'
 import { iniciarModales } from './modales.js'
+import { iniciarServicios } from './servicios.js'
 
 // Sin sesión no hay permiso para leer: se devuelve al login
 const { data: { session } } = await supabase.auth.getSession()
@@ -62,5 +63,13 @@ function iniciarAccionesRapidas() {
     document.getElementById('accionNuevoEjemplar').addEventListener('click', (e) => {
         e.preventDefault()
         abrirEjemplar()
+    })
+
+    // "Servicios" abre la ventana para crear o editar los servicios del catálogo
+    const { abrirServicios } = iniciarServicios()
+
+    document.getElementById('accionServicios').addEventListener('click', (e) => {
+        e.preventDefault()
+        abrirServicios()
     })
 }
