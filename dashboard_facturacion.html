@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/modal.css">
     <link rel="stylesheet" href="css/factura.css">
     <link rel="stylesheet" href="css/responsive.css">
     <script type="module" src="js/responsive.js"></script>
@@ -80,7 +81,7 @@
                             <div class="stat-icono"><i data-lucide="file-text" class="icono"></i></div>
                             <div>
                                 <span class="stat-label">Facturas este mes</span>
-                                <strong class="stat-valor">25</strong>
+                                <strong class="stat-valor" id="statMes">0</strong>
                             </div>
                         </article>
 
@@ -88,7 +89,7 @@
                             <div class="stat-icono"><i data-lucide="coins" class="icono"></i></div>
                             <div>
                                 <span class="stat-label">Total facturado</span>
-                                <strong class="stat-valor">$3.250.000</strong>
+                                <strong class="stat-valor" id="statTotal">$ 0</strong>
                             </div>
                         </article>
 
@@ -96,7 +97,7 @@
                             <div class="stat-icono"><i data-lucide="clock" class="icono"></i></div>
                             <div>
                                 <span class="stat-label">Pendiente por cobrar</span>
-                                <strong class="stat-valor">$450.000</strong>
+                                <strong class="stat-valor" id="statPendiente">$ 0</strong>
                             </div>
                         </article>
 
@@ -104,7 +105,7 @@
                             <div class="stat-icono"><i data-lucide="tag" class="icono"></i></div>
                             <div>
                                 <span class="stat-label">Última factura</span>
-                                <strong class="stat-valor">FV-0250</strong>
+                                <strong class="stat-valor" id="statUltima">—</strong>
                             </div>
                         </article>
                     </section>
@@ -130,86 +131,10 @@
                                         <th>Acciones</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    <tr data-estado="pendiente">
-                                        <td><strong>FV-0250</strong></td>
-                                        <td>Carlos Restrepo</td>
-                                        <td><span class="con-icono"><i data-lucide="paw-print" class="icono"></i>Max</span></td>
-                                        <td>23 nov 2026</td>
-                                        <td>$120.000</td>
-                                        <td><span class="estado pendiente">Pendiente</span></td>
-                                        <td>
-                                            <div class="acciones">
-                                                <button type="button" class="icon-btn" title="Ver"><i data-lucide="eye" class="icono"></i></button>
-                                                <button type="button" class="icon-btn" title="Descargar"><i data-lucide="download" class="icono"></i></button>
-                                                <button type="button" class="icon-btn" title="Más opciones"><i data-lucide="more-horizontal" class="icono"></i></button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr data-estado="pagada">
-                                        <td><strong>FV-0249</strong></td>
-                                        <td>Mariana Gómez</td>
-                                        <td><span class="con-icono"><i data-lucide="paw-print" class="icono"></i>Luna</span></td>
-                                        <td>22 nov 2026</td>
-                                        <td>$60.000</td>
-                                        <td><span class="estado pagada">Pagada</span></td>
-                                        <td>
-                                            <div class="acciones">
-                                                <button type="button" class="icon-btn" title="Ver"><i data-lucide="eye" class="icono"></i></button>
-                                                <button type="button" class="icon-btn" title="Descargar"><i data-lucide="download" class="icono"></i></button>
-                                                <button type="button" class="icon-btn" title="Más opciones"><i data-lucide="more-horizontal" class="icono"></i></button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr data-estado="pagada">
-                                        <td><strong>FV-0248</strong></td>
-                                        <td>Andrés Vélez</td>
-                                        <td><span class="con-icono"><i data-lucide="paw-print" class="icono"></i>Trueno</span></td>
-                                        <td>21 nov 2026</td>
-                                        <td>$80.000</td>
-                                        <td><span class="estado pagada">Pagada</span></td>
-                                        <td>
-                                            <div class="acciones">
-                                                <button type="button" class="icon-btn" title="Ver"><i data-lucide="eye" class="icono"></i></button>
-                                                <button type="button" class="icon-btn" title="Descargar"><i data-lucide="download" class="icono"></i></button>
-                                                <button type="button" class="icon-btn" title="Más opciones"><i data-lucide="more-horizontal" class="icono"></i></button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr data-estado="pagada">
-                                        <td><strong>FV-0247</strong></td>
-                                        <td>Laura Mejía</td>
-                                        <td><span class="con-icono"><i data-lucide="paw-print" class="icono"></i>Canela</span></td>
-                                        <td>20 nov 2026</td>
-                                        <td>$150.000</td>
-                                        <td><span class="estado pagada">Pagada</span></td>
-                                        <td>
-                                            <div class="acciones">
-                                                <button type="button" class="icon-btn" title="Ver"><i data-lucide="eye" class="icono"></i></button>
-                                                <button type="button" class="icon-btn" title="Descargar"><i data-lucide="download" class="icono"></i></button>
-                                                <button type="button" class="icon-btn" title="Más opciones"><i data-lucide="more-horizontal" class="icono"></i></button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr data-estado="pendiente">
-                                        <td><strong>FV-0246</strong></td>
-                                        <td>Diego Salazar</td>
-                                        <td><span class="con-icono"><i data-lucide="paw-print" class="icono"></i>Rocky</span></td>
-                                        <td>19 nov 2026</td>
-                                        <td>$90.000</td>
-                                        <td><span class="estado pendiente">Pendiente</span></td>
-                                        <td>
-                                            <div class="acciones">
-                                                <button type="button" class="icon-btn" title="Ver"><i data-lucide="eye" class="icono"></i></button>
-                                                <button type="button" class="icon-btn" title="Descargar"><i data-lucide="download" class="icono"></i></button>
-                                                <button type="button" class="icon-btn" title="Más opciones"><i data-lucide="more-horizontal" class="icono"></i></button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                </tbody>
+                                <tbody id="tbodyRecientes"></tbody>
                             </table>
                         </div>
-                        <p class="sin-resultados" id="sinResultados" hidden>No hay facturas que coincidan con la búsqueda.</p>
+                        <p class="sin-resultados" id="sinResultados" hidden>No hay facturas para mostrar.</p>
                     </section>
                 </div>
 
@@ -246,60 +171,198 @@
                 </aside>
             </div>
 
-            <!-- ===== Pestañas 2 y 3 (pendientes de construir) ===== -->
+            <!-- ===== Pestaña 2: todas las facturas ===== -->
             <section id="panel-facturas" role="tabpanel" aria-labelledby="tab-facturas" class="vidrio panel" hidden>
-                <div class="construccion">
-                    <img class="construccion-img" src="assets/en-construccion.png" alt="Ilustración de una persona tendiendo ropa">
-                    <div class="construccion-texto">
-                        <h2><i data-lucide="file-text" class="icono"></i>Todas las facturas</h2>
-                        <p>El listado completo se está secando en el tendedero.</p>
-                        <p class="construccion-sub">Mientras tanto, puedes ir registrando a tus clientes.</p>
-                        <a href="dashboard_clientes.html" class="btn"><i data-lucide="users" class="icono"></i>Ir a Clientes</a>
-                    </div>
+                <div class="panel-cabecera">
+                    <h2 class="panel-titulo"><i data-lucide="file-text" class="icono"></i>Todas las facturas</h2>
+                    <button type="button" class="btn" data-abrir-tab="tab-nueva">
+                        <i data-lucide="plus-circle" class="icono"></i>Nueva factura
+                    </button>
                 </div>
+
+                <div class="filtros-facturas">
+                    <input type="search" id="buscarTodas" placeholder="N° factura, cliente o ejemplar" aria-label="Buscar factura">
+                    <select id="estadoTodas" aria-label="Filtrar por estado">
+                        <option value="todos">Todos los estados</option>
+                        <option value="borrador">Borradores</option>
+                        <option value="pendiente">Pendientes</option>
+                        <option value="pagada">Pagadas</option>
+                    </select>
+                </div>
+
+                <div class="tabla-scroll">
+                    <table class="tabla" id="tablaTodas">
+                        <thead>
+                            <tr>
+                                <th>N° Factura</th>
+                                <th>Cliente</th>
+                                <th>Ejemplar</th>
+                                <th>Fecha</th>
+                                <th>Total</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyTodas"></tbody>
+                    </table>
+                </div>
+                <p class="sin-resultados" id="sinResultadosTodas" hidden>No hay facturas para mostrar.</p>
             </section>
 
-            <section id="panel-nueva" role="tabpanel" aria-labelledby="tab-nueva" class="vidrio panel" hidden>
-                <div class="construccion">
-                    <img class="construccion-img" src="assets/en-construccion.png" alt="Ilustración de una persona tendiendo ropa">
-                    <div class="construccion-texto">
-                        <h2><i data-lucide="plus-circle" class="icono"></i>Nueva factura</h2>
-                        <p>El formulario aún está planchándose, y casi queda listo.</p>
-                        <p class="construccion-sub">Mientras tanto, puedes ir registrando a tus clientes.</p>
-                        <a href="dashboard_clientes.html" class="btn"><i data-lucide="users" class="icono"></i>Ir a Clientes</a>
+            <!-- ===== Pestaña 3: nueva factura (borrador) ===== -->
+            <section id="panel-nueva" role="tabpanel" aria-labelledby="tab-nueva" hidden>
+                <form class="factura-form" id="formFactura" autocomplete="off" novalidate>
+
+                    <div class="vidrio panel">
+                        <div class="panel-cabecera">
+                            <h2 class="panel-titulo">
+                                <i data-lucide="plus-circle" class="icono"></i>
+                                <span id="tituloFactura">Nueva factura</span>
+                                <span class="estado borrador" id="etiquetaBorrador" hidden>Borrador</span>
+                            </h2>
+                            <button type="button" class="btn btn-secundario" id="btnFacturaEnBlanco" hidden>
+                                <i data-lucide="file-plus" class="icono"></i>Empezar otra
+                            </button>
+                        </div>
+
+                        <div class="fila-datos">
+                            <div class="campo">
+                                <label for="facturaCliente">Cliente <span class="req">*</span></label>
+                                <select id="facturaCliente">
+                                    <option value="">Selecciona un cliente…</option>
+                                </select>
+                            </div>
+
+                            <div class="campo">
+                                <label for="facturaEjemplar">Ejemplar <span class="req">*</span></label>
+                                <select id="facturaEjemplar" disabled>
+                                    <option value="">Primero elige un cliente</option>
+                                </select>
+                            </div>
+
+                            <div class="campo">
+                                <label for="facturaPago">Forma de pago</label>
+                                <select id="facturaPago">
+                                    <option>Transferencia</option>
+                                    <option>Efectivo</option>
+                                    <option>Tarjeta</option>
+                                    <option>Otro</option>
+                                </select>
+                            </div>
+                        </div>
                     </div>
-                </div>
+
+                    <div class="vidrio panel">
+                        <h3><i data-lucide="clipboard-list" class="icono"></i>Servicios realizados</h3>
+
+                        <div class="linea-nueva">
+                            <div class="campo">
+                                <label for="lineaServicio">Servicio</label>
+                                <select id="lineaServicio">
+                                    <option value="">Selecciona un servicio…</option>
+                                </select>
+                            </div>
+                            <div class="campo">
+                                <label for="lineaFecha">Fecha en que se realizó</label>
+                                <input type="date" id="lineaFecha">
+                            </div>
+                            <div class="campo">
+                                <label for="lineaCantidad">Cantidad</label>
+                                <input type="number" id="lineaCantidad" min="0" step="any" value="1" inputmode="decimal">
+                            </div>
+                            <div class="campo">
+                                <label for="lineaPrecio">Valor unitario</label>
+                                <input type="number" id="lineaPrecio" min="0" step="1" inputmode="numeric" placeholder="0">
+                            </div>
+                            <button type="button" class="btn btn-secundario" id="btnAgregarLinea">
+                                <i data-lucide="plus" class="icono"></i>Agregar
+                            </button>
+                        </div>
+
+                        <div class="tabla-scroll">
+                            <table class="tabla" id="tablaLineas">
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Servicio</th>
+                                        <th>Cantidad</th>
+                                        <th>Valor unitario</th>
+                                        <th>Subtotal</th>
+                                        <th>Quitar</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbodyLineas"></tbody>
+                            </table>
+                        </div>
+                        <p class="sin-resultados" id="sinLineas">Aún no has agregado servicios.</p>
+
+                        <div class="totales-factura">
+                            <div class="totales-fila"><span>Subtotal</span><strong id="totalSubtotal">$ 0</strong></div>
+                            <div class="totales-fila">
+                                <label for="facturaDescuento">Descuento ($)</label>
+                                <input type="number" id="facturaDescuento" min="0" step="1" inputmode="numeric" placeholder="0">
+                            </div>
+                            <div class="totales-fila totales-final"><span>Total</span><strong id="totalFinal">$ 0</strong></div>
+                        </div>
+                    </div>
+
+                    <p class="form-error" id="errorFactura" role="alert" hidden></p>
+                    <p class="form-ok" id="avisoFactura" role="status" hidden></p>
+
+                    <div class="factura-acciones">
+                        <button type="button" class="btn btn-secundario" id="btnGuardarBorrador">
+                            <i data-lucide="save" class="icono"></i>Guardar borrador
+                        </button>
+                        <button type="button" class="btn" id="btnGenerar">
+                            <i data-lucide="file-check" class="icono"></i>Generar factura
+                        </button>
+                    </div>
+                </form>
             </section>
 
-            <!-- ===== Pestaña 4: Vista previa de la factura (PDF) ===== -->
+            <!-- ===== Pestaña 4: factura generada (hoja imprimible) ===== -->
             <section id="panel-vista" role="tabpanel" aria-labelledby="tab-vista" hidden>
 
                 <div class="fv-barra">
                     <h2 class="panel-titulo"><i data-lucide="file-search" class="icono"></i>Vista previa de la factura</h2>
-                    <button type="button" class="btn" id="btnPdf">
-                        <i data-lucide="download" class="icono"></i>Descargar PDF
-                    </button>
+                    <div class="fv-botones">
+                        <button type="button" class="btn btn-secundario" id="btnAdjuntar" disabled>
+                            <i data-lucide="image-plus" class="icono"></i>Adjuntar fotos
+                        </button>
+                        <input type="file" id="fotosInput" accept="image/*" multiple hidden>
+                        <button type="button" class="btn" id="btnPdf" disabled>
+                            <i data-lucide="download" class="icono"></i>Descargar PDF
+                        </button>
+                    </div>
                 </div>
-                <p class="fv-aviso">
-                    Ejemplo con datos de muestra (cliente, servicios y valores). Los datos de Federico saldrán de
-                    Configuración. Al pulsar “Descargar PDF” elige “Guardar como PDF” como destino.
+
+                <p class="fv-aviso" id="avisoVista">
+                    Las fotos no se guardan en la base de datos: se usan solo para este PDF.
+                    Al pulsar “Descargar PDF”, elige “Guardar como PDF” como destino.
                 </p>
 
-                <div class="fv-scroll">
-                    <article class="fv-hoja" id="facturaHoja">
+                <div class="vidrio panel fv-vacio" id="hojaVacia">
+                    <p>Aún no has elegido una factura.</p>
+                    <button type="button" class="btn" data-abrir-tab="tab-facturas">
+                        <i data-lucide="file-text" class="icono"></i>Ir a Facturas
+                    </button>
+                </div>
 
-                        <p class="fv-ejemplo">Ejemplo · datos de muestra</p>
+                <ul class="fv-fotos-admin" id="fotosAdmin"></ul>
+
+                <div class="fv-scroll" id="hojaScroll" hidden>
+                    <article class="fv-hoja" id="facturaHoja">
 
                         <!-- Encabezado: logo, emisor y número -->
                         <header class="fv-cab">
-                            <img class="fv-logo" src="assets/logo-principal.png" alt="Logo de Federico Arango V.">
+                            <img class="fv-logo" id="hojaLogo" src="assets/logo-principal.png" alt="Logo de Federico Arango V.">
 
                             <div class="fv-emisor">
                                 <strong data-campo="emisor.nombre">Federico Arango V.</strong>
                                 <p class="fv-rol" data-campo="emisor.cargo">Médico Veterinario</p>
-                                <p class="tarjeta-profesional" data-campo="emisor.tarjeta">TP 123456</p>
-                                <p class="fv-contacto"><i data-lucide="phone" class="icono"></i><span class="fv-falta" data-campo="emisor.telefono">pronto tambien</span></p>
-                                <p class="fv-contacto"><i data-lucide="mail" class="icono"></i><span class="fv-falta" data-campo="emisor.correo"> pronto@gmail.com</span></p>
+                                <p class="tarjeta-profesional" data-campo="emisor.tarjeta" hidden></p>
+                                <p class="fv-contacto"><i data-lucide="phone" class="icono"></i><span data-campo="emisor.telefono"></span></p>
+                                <p class="fv-contacto"><i data-lucide="mail" class="icono"></i><span data-campo="emisor.correo"></span></p>
                             </div>
 
                             <div class="fv-caja-num">
@@ -307,9 +370,9 @@
                                     <strong>FACTURA</strong>
                                     <span>DE SERVICIOS VETERINARIOS</span>
                                 </div>
-                                <div class="fv-numero" data-campo="factura.numero">N.° FV-0250</div>
-                                <div class="fv-fila"><span>Fecha de emisión</span><strong data-campo="factura.fecha">23/11/2026</strong></div>
-                                <div class="fv-fila"><span>Forma de pago</span><strong data-campo="factura.forma_pago">Transferencia</strong></div>
+                                <div class="fv-numero" data-campo="factura.numero"></div>
+                                <div class="fv-fila"><span>Fecha de emisión</span><strong data-campo="factura.fecha"></strong></div>
+                                <div class="fv-fila"><span>Forma de pago</span><strong data-campo="factura.forma_pago"></strong></div>
                             </div>
                         </header>
 
@@ -318,22 +381,22 @@
                             <section class="fv-bloque">
                                 <h3 class="fv-titulo"><i data-lucide="user" class="icono"></i>Datos del cliente</h3>
                                 <dl class="fv-cuerpo fv-datos">
-                                    <dt>Nombre</dt><dd data-campo="cliente.nombre">Carlos Restrepo</dd>
-                                    <dt>Identificación</dt><dd data-campo="cliente.documento">1.037.582.904</dd>
-                                    <dt>Teléfono</dt><dd data-campo="cliente.telefono">300 123 4567</dd>
-                                    <dt>Dirección</dt><dd data-campo="cliente.direccion">—</dd>
-                                    <dt>Correo</dt><dd data-campo="cliente.correo">carlos.restrepo@gmail.com</dd>
+                                    <dt>Nombre</dt><dd data-campo="cliente.nombre"></dd>
+                                    <dt>Identificación</dt><dd data-campo="cliente.documento"></dd>
+                                    <dt>Teléfono</dt><dd data-campo="cliente.telefono"></dd>
+                                    <dt>Dirección</dt><dd data-campo="cliente.direccion"></dd>
+                                    <dt>Correo</dt><dd data-campo="cliente.correo"></dd>
                                 </dl>
                             </section>
 
                             <section class="fv-bloque">
                                 <h3 class="fv-titulo"><i data-lucide="paw-print" class="icono"></i>Datos del ejemplar</h3>
                                 <dl class="fv-cuerpo fv-datos">
-                                    <dt>Nombre</dt><dd data-campo="ejemplar.nombre">Max</dd>
-                                    <dt>Especie</dt><dd data-campo="ejemplar.especie">—</dd>
-                                    <dt>Raza</dt><dd data-campo="ejemplar.raza">—</dd>
-                                    <dt>Sexo</dt><dd data-campo="ejemplar.sexo">—</dd>
-                                    <dt>Edad</dt><dd data-campo="ejemplar.edad">—</dd>
+                                    <dt>Nombre</dt><dd data-campo="ejemplar.nombre"></dd>
+                                    <dt>Especie</dt><dd data-campo="ejemplar.especie"></dd>
+                                    <dt>Raza</dt><dd data-campo="ejemplar.raza"></dd>
+                                    <dt>Sexo</dt><dd data-campo="ejemplar.sexo"></dd>
+                                    <dt>Edad</dt><dd data-campo="ejemplar.edad"></dd>
                                 </dl>
                             </section>
                         </div>
@@ -351,59 +414,20 @@
                                         <th class="fv-num">Subtotal</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>23/11/2026</td>
-                                        <td>Consulta general</td>
-                                        <td class="fv-centro">1</td>
-                                        <td class="fv-num">$ 60.000</td>
-                                        <td class="fv-num">$ 60.000</td>
-                                    </tr>
-                                    <tr>
-                                        <td>23/11/2026</td>
-                                        <td>Desparasitación</td>
-                                        <td class="fv-centro">1</td>
-                                        <td class="fv-num">$ 30.000</td>
-                                        <td class="fv-num">$ 30.000</td>
-                                    </tr>
-                                    <tr>
-                                        <td>23/11/2026</td>
-                                        <td>Vacuna</td>
-                                        <td class="fv-centro">1</td>
-                                        <td class="fv-num">$ 30.000</td>
-                                        <td class="fv-num">$ 30.000</td>
-                                    </tr>
-                                </tbody>
+                                <tbody id="hojaLineas"></tbody>
                             </table>
 
                             <div class="fv-totales">
-                                <div class="fv-fila"><span>Subtotal</span><strong data-campo="factura.subtotal">$ 120.000</strong></div>
-                                <div class="fv-fila"><span>Descuento</span><strong data-campo="factura.descuento">$ 0</strong></div>
-                                <div class="fv-total"><span>Total</span><span data-campo="factura.total">$ 120.000</span></div>
+                                <div class="fv-fila"><span>Subtotal</span><strong data-campo="factura.subtotal"></strong></div>
+                                <div class="fv-fila"><span>Descuento</span><strong data-campo="factura.descuento"></strong></div>
+                                <div class="fv-total"><span>Total</span><span data-campo="factura.total"></span></div>
                             </div>
                         </section>
 
-                        <!-- Evidencia fotográfica -->
-                        <section class="fv-bloque">
+                        <!-- Evidencia fotográfica (solo aparece si se adjuntan fotos) -->
+                        <section class="fv-bloque" id="bloqueFotos" hidden>
                             <h3 class="fv-titulo"><i data-lucide="camera" class="icono"></i>Registro fotográfico</h3>
-                            <div class="fv-cuerpo fv-fotos">
-                                <figure class="fv-foto">
-                                    <div class="fv-foto-caja"><i data-lucide="image-plus" class="icono"></i>Foto 1</div>
-                                    <figcaption><strong>23/11/2026</strong>Consulta general</figcaption>
-                                </figure>
-                                <figure class="fv-foto">
-                                    <div class="fv-foto-caja"><i data-lucide="image-plus" class="icono"></i>Foto 2</div>
-                                    <figcaption><strong>23/11/2026</strong>Desparasitación</figcaption>
-                                </figure>
-                                <figure class="fv-foto">
-                                    <div class="fv-foto-caja"><i data-lucide="image-plus" class="icono"></i>Foto 3</div>
-                                    <figcaption><strong>23/11/2026</strong>Vacuna</figcaption>
-                                </figure>
-                                <figure class="fv-foto">
-                                    <div class="fv-foto-caja"><i data-lucide="image-plus" class="icono"></i>Foto 4</div>
-                                    <figcaption><strong>—</strong>Sin descripción</figcaption>
-                                </figure>
-                            </div>
+                            <div class="fv-cuerpo fv-fotos" id="hojaFotos"></div>
                         </section>
 
                         <!-- Datos de pago y firma -->
@@ -411,20 +435,22 @@
                             <section class="fv-bloque">
                                 <h3 class="fv-titulo"><i data-lucide="credit-card" class="icono"></i>Datos de pago</h3>
                                 <dl class="fv-cuerpo fv-datos">
-                                    <dt>Método de pago</dt><dd data-campo="pago.metodo">Transferencia</dd>
-                                    <dt>Banco</dt><dd class="fv-falta" data-campo="pago.banco">Por completar</dd>
-                                    <dt>Tipo de cuenta</dt><dd class="fv-falta" data-campo="pago.tipo">Por completar</dd>
-                                    <dt>Número de cuenta</dt><dd class="fv-falta" data-campo="pago.numero">Por completar</dd>
-                                    <dt>Titular</dt><dd class="fv-falta" data-campo="pago.titular">Por completar</dd>
+                                    <dt>Método de pago</dt><dd data-campo="pago.metodo"></dd>
+                                    <dt data-solo-transferencia>Banco</dt><dd data-solo-transferencia data-campo="pago.banco"></dd>
+                                    <dt data-solo-transferencia>Tipo de cuenta</dt><dd data-solo-transferencia data-campo="pago.tipo"></dd>
+                                    <dt data-solo-transferencia>Número de cuenta</dt><dd data-solo-transferencia data-campo="pago.numero"></dd>
+                                    <dt data-solo-transferencia>Titular</dt><dd data-solo-transferencia data-campo="pago.titular"></dd>
                                 </dl>
                             </section>
 
                             <div class="fv-firma">
-                                <div class="fv-firma-linea"></div>
-                                <strong>Federico Arango V.</strong>
-                                <span>Médico Veterinario</span>
+                                <div class="fv-firma-caja"><img src="assets/firma.png" alt="Firma de Federico Arango V."></div>
+                                <strong data-campo="emisor.nombre">Federico Arango V.</strong>
+                                <span data-campo="emisor.cargo">Médico Veterinario</span>
                             </div>
                         </div>
+
+                        <p class="fv-nota" data-campo="emisor.pie" hidden></p>
 
                     </article>
                 </div>
@@ -433,8 +459,19 @@
         </main>
     </div>
 
+    <!-- Ventana de confirmación (la usa confirmar.js) -->
+    <dialog class="modal modal-chico" id="modalConfirmar" aria-labelledby="textoConfirmar">
+        <form method="dialog" class="modal-cuerpo">
+            <p class="confirmar-texto" id="textoConfirmar"></p>
+            <div class="modal-pie">
+                <button type="submit" value="no" class="btn btn-secundario">Cancelar</button>
+                <button type="submit" value="si" class="btn" id="btnConfirmarSi">Aceptar</button>
+            </div>
+        </form>
+    </dialog>
+
     <script src="https://unpkg.com/lucide@latest"></script>
     <script>lucide.createIcons();</script>
-    <script src="js/facturas.js"></script>
+    <script type="module" src="js/facturas.js"></script>
 </body>
 </html>

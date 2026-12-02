@@ -279,24 +279,11 @@
     margin: 0;
 }
 
-.fv-foto-caja {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    aspect-ratio: 4 / 3;
-    color: var(--fv-muted);
-    font-size: 12px;
-    border: 1.5px dashed var(--fv-linea);
-    border-radius: 6px;
-    background: #f7f9f5;
-}
-
-.fv-foto-caja img {
+.fv-foto-img {
+    display: block;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;          /* recorta para llenar la caja sin deformar la foto */
     border-radius: 6px;
 }
 
@@ -305,8 +292,8 @@
     font-size: 13px;
 }
 
-.fv-foto figcaption strong {
-    display: block;
+.fv-foto figcaption:empty {
+    display: none;              /* sin descripción, no ocupa espacio */
 }
 
 /* ---------- Pago y firma ---------- */
@@ -327,15 +314,100 @@
     text-align: center;
 }
 
-.fv-firma-linea {
-    height: 56px;
+/* La firma "descansa" sobre la línea: la caja alinea la imagen abajo */
+.fv-firma-caja {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    height: 72px;
     border-bottom: 1px solid var(--fv-texto);
+}
+
+.fv-firma-caja img {
+    max-width: 100%;
+    max-height: 68px;
+    object-fit: contain;
 }
 
 .fv-firma strong {
     display: block;
     margin-top: 6px;
     color: var(--fv-tinta);
+}
+
+/* El atributo hidden debe ganarle a los display: flex/grid de arriba */
+.fv-hoja [hidden] {
+    display: none !important;
+}
+
+.tarjeta-profesional {
+    margin-bottom: 10px;
+    color: var(--fv-muted);
+    font-size: 13px;
+}
+
+.fv-emisor .tarjeta-profesional + .fv-contacto {
+    margin-top: 0;
+}
+
+.fv-nota {
+    margin-top: 14px;
+    color: var(--fv-muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+/* ---------- Controles de la vista previa (no se imprimen) ---------- */
+
+.fv-botones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.btn[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.fv-vacio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 40px 24px;
+    color: var(--salvia);
+    text-align: center;
+}
+
+.fv-fotos-admin {
+    display: grid;
+    gap: 10px;
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+}
+
+.fv-fotos-admin:empty {
+    display: none;
+}
+
+.fv-foto-admin {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(199, 184, 155, 0.18);
+    border-radius: 14px;
+}
+
+.fv-foto-admin img {
+    width: 64px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 8px;
 }
 
 /* ---------- Pantallas angostas ---------- */
@@ -366,6 +438,8 @@
     .tabs,
     .fv-barra,
     .fv-aviso,
+    .fv-vacio,
+    .fv-fotos-admin,
     .menu-overlay,
     [role="tabpanel"]:not(#panel-vista) {
         display: none !important;
@@ -413,10 +487,6 @@
         margin-top: 12px;
     }
 
-    .fv-foto-caja {
-        aspect-ratio: 2 / 1;
-    }
-
     .fv-tabla td,
     .fv-tabla th {
         padding: 6px 10px;
@@ -430,15 +500,26 @@
         padding: 9px 14px;
     }
 
-    .fv-firma-linea {
-        height: 40px;
+    .fv-firma-caja {
+        height: 60px;
+    }
+
+    .fv-firma-caja img {
+        max-height: 56px;
     }
 
     /* Que ningún bloque se parta entre dos páginas */
     .fv-bloque,
     .fv-totales,
     .fv-pie,
+    .fv-foto,
     .fv-tabla tr {
         break-inside: avoid;
     }
+}
+
+/* display:flex de .fv-vacio le ganaba al atributo hidden: este selector (más específico) lo respeta */
+.fv-vacio[hidden],
+.fv-fotos-admin[hidden] {
+    display: none;
 }

@@ -1,79 +1,84 @@
-// Página de facturación: pestañas, búsqueda y filtros.
+// Página de facturación: pestañas y coordinación entre el listado, el formulario y la hoja.
+import { supabase } from './supabase.js'
+import { iniciarLista } from './factura-lista.js'
+import { iniciarNueva } from './factura-nueva.js'
+import { iniciarHoja } from './factura-hoja.js'
 
-// ---------- Pestañas ----------
-const tabs = [...document.querySelectorAll('.tab')]
-const paneles = [...document.querySelectorAll('[role="tabpanel"]')]
+// Sin sesión no hay permiso para leer ni guardar: se devuelve al login
+const { data: { session } } = await supabase.auth.getSession()
 
-function activarTab(tab, darFoco = false) {
-    tabs.forEach((t) => {
-        const activa = t === tab
-        t.setAttribute('aria-selected', activa)
-        t.tabIndex = activa ? 0 : -1
-    })
-    paneles.forEach((p) => {
-        p.hidden = p.id !== tab.getAttribute('aria-controls')
-    })
-    if (darFoco) tab.focus()
+if (!session) {
+    window.location.replace('index.html')
+} else {
+    iniciar()
 }
 
-tabs.forEach((tab, i) => {
-    tab.addEventListener('click', () => activarTab(tab))
+function iniciar() {
+    // ---------- Pestañas ----------
+    const tabs = [...document.querySelectorAll('.tab')]
+    const paneles = [...document.querySelectorAll('[role="tabpanel"]')]
 
-    // Flechas izquierda/derecha cambian de pestaña
-    tab.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight') activarTab(tabs[(i + 1) % tabs.length], true)
-        if (e.key === 'ArrowLeft') activarTab(tabs[(i - 1 + tabs.length) % tabs.length], true)
-    })
-})
+    function activarTab(tab, darFoco = false) {
+        tabs.forEach((t) => {
+            const activa = t === tab
+            t.setAttribute('aria-selected', activa)
+            t.tabIndex = activa ? 0 : -1
+        })
+        paneles.forEach((p) => {
+            p.hidden = p.id !== tab.getAttribute('aria-controls')
+        })
+        if (darFoco) tab.focus()
+    }
 
-// Botones y enlaces que abren una pestaña concreta
-document.querySelectorAll('[data-abrir-tab]').forEach((el) => {
-    el.addEventListener('click', (e) => {
-        e.preventDefault()
-        activarTab(document.getElementById(el.dataset.abrirTab))
-    })
-})
+    const abrirTab = (id) => activarTab(document.getElementById(id))
 
-// ---------- Buscar y filtrar facturas ----------
-const filas = [...document.querySelectorAll('#tablaFacturas tbody tr')]
-const buscar = document.getElementById('buscarFactura')
-const filtroEstado = document.getElementById('filtroEstado')
-const sinResultados = document.getElementById('sinResultados')
+    tabs.forEach((tab, i) => {
+        tab.addEventListener('click', () => activarTab(tab))
 
-function filtrar() {
-    const texto = buscar.value.toLowerCase().trim()
-    const estado = filtroEstado.value
-    let visibles = 0
-
-    filas.forEach((fila) => {
-        const coincideTexto = fila.textContent.toLowerCase().includes(texto)
-        const coincideEstado = estado === 'todos' || fila.dataset.estado === estado
-        const mostrar = coincideTexto && coincideEstado
-
-        fila.hidden = !mostrar
-        if (mostrar) visibles++
+        // Flechas izquierda/derecha cambian de pestaña
+        tab.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') activarTab(tabs[(i + 1) % tabs.length], true)
+            if (e.key === 'ArrowLeft') activarTab(tabs[(i - 1 + tabs.length) % tabs.length], true)
+        })
     })
 
-    sinResultados.hidden = visibles > 0
+    // Botones y enlaces que abren una pestaña concreta
+    document.querySelectorAll('[data-abrir-tab]').forEach((el) => {
+        el.addEventListener('click', (e) => {
+            e.preventDefault()
+            abrirTab(el.dataset.abrirTab)
+        })
+    })
+
+    // ---------- Las tres piezas ----------
+    const hoja = iniciarHoja()
+
+    const nueva = iniciarNueva({
+        // Cada vez que se guarda un borrador, se refresca el listado
+        alCambiar: () => lista.recargar(),
+        // Al generar: se refresca el listado y se abre la hoja para adjuntar fotos y descargar
+        alGenerar: async (id) => {
+            await lista.recargar()
+            await hoja.mostrar(id)
+            abrirTab('tab-vista')
+        },
+    })
+
+    const lista = iniciarLista({
+        alVer: async (id) => {
+            await hoja.mostrar(id)
+            abrirTab('tab-vista')
+        },
+        alContinuar: async (id) => {
+            await nueva.cargar(id)
+            abrirTab('tab-nueva')
+        },
+    })
+
+    // ---------- Cerrar sesión ----------
+    // signOut() borra la sesión guardada en el navegador; después se vuelve al login
+    document.getElementById('btnSalir').addEventListener('click', async () => {
+        await supabase.auth.signOut()
+        window.location.href = 'index.html'
+    })
 }
-
-buscar.addEventListener('input', filtrar)
-
-document.getElementById('formFiltros').addEventListener('submit', (e) => {
-    e.preventDefault()
-    filtrar()
-})
-
-// ---------- Descargar PDF ----------
-// window.print() abre el diálogo de impresión; el CSS (@media print en factura.css)
-// deja solo la hoja de la factura. Se elige "Guardar como PDF" como destino.
-document.getElementById('btnPdf').addEventListener('click', () => {
-    window.print()
-
-})
-
-// ---------- Cerrar sesión ----------
-document.getElementById('btnSalir').addEventListener('click', () => {
-    // Pendiente: aquí va el cierre de sesión real de Supabase (auth.signOut())
-    window.location.href = 'index.html'
-})

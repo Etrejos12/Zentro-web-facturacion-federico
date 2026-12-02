@@ -1259,3 +1259,140 @@ a.btn:hover {
         vertical-align: -3px;
     }
 }
+
+
+/* ---------- Facturación: listado, formulario de nueva factura y confirmación ---------- */
+
+.estado.borrador {
+    color: var(--arena);
+    background: rgba(154, 165, 143, 0.30);
+    border: 1px solid rgba(199, 184, 155, 0.35);
+}
+
+.filtros-facturas {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 220px;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.factura-form {
+    display: grid;
+    gap: 20px;
+    color-scheme: dark;                 /* calendario y selectores del navegador en oscuro */
+}
+
+.fila-datos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.fila-datos .campo,
+.linea-nueva .campo {
+    margin-bottom: 0;
+}
+
+.factura-form select {
+    width: 100%;
+}
+
+.linea-nueva {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) 100px minmax(0, 1.2fr) auto;
+    gap: 12px;
+    align-items: end;                   /* los botones se alinean con la base de los campos */
+    margin-bottom: 20px;
+}
+
+.totales-factura {
+    width: min(100%, 320px);
+    margin: 16px 0 0 auto;              /* margin-left: auto lo manda a la derecha */
+    padding: 14px 16px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(199, 184, 155, 0.18);
+    border-radius: 14px;
+}
+
+.totales-fila {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+}
+
+.totales-fila label {
+    margin: 0;
+    white-space: nowrap;
+}
+
+.totales-fila input {
+    width: 140px;
+    padding: 8px 12px;
+    text-align: right;
+}
+
+.totales-final {
+    margin-top: 6px;
+    padding-top: 12px;
+    font-size: 1.2rem;
+    border-top: 1px solid rgba(199, 184, 155, 0.25);
+}
+
+.factura-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.form-ok {
+    padding: 10px 14px;
+    color: #cfe8d6;
+    font-size: 0.9rem;
+    background: rgba(46, 125, 91, 0.25);
+    border: 1px solid rgba(46, 125, 91, 0.55);
+    border-radius: 12px;
+}
+
+.form-ok[hidden],
+.form-error[hidden] {
+    display: none;
+}
+
+.modal-chico {
+    width: min(440px, calc(100% - 32px));
+}
+
+.confirmar-texto {
+    font-size: 1.05rem;
+    line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+    .fila-datos {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .linea-nueva {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .linea-nueva .btn {
+        grid-column: 1 / -1;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 520px) {
+    .filtros-facturas,
+    .linea-nueva {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .factura-acciones .btn {
+        flex: 1 1 100%;
+        justify-content: center;
+    }
+}
