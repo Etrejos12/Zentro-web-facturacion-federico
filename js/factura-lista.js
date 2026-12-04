@@ -66,10 +66,10 @@ export function iniciarLista({ alVer, alContinuar }) {
 
         return `
             <tr data-id="${escapar(f.id)}" data-estado="${escapar(f.estado)}">
-                <td><strong>${escapar(f.numero_factura ?? 'Sin número')}</strong></td>
+                <td><strong>${f.estado === 'borrador' ? 'Sin número' : escapar(f.numero_factura)}</strong></td>
                 <td>${escapar(f.cliente)}</td>
                 <td><span class="con-icono"><i data-lucide="paw-print" class="icono"></i>${escapar(f.ejemplar)}</span></td>
-                <td>${formatoFecha(f.fecha_emision ?? f.created_at)}</td>
+                <td>${formatoFecha(f.fecha_emision)}</td>
                 <td>${pesos(f.total)}</td>
                 <td><span class="estado ${escapar(f.estado)}">${ETIQUETAS[f.estado] ?? escapar(f.estado)}</span></td>
                 <td><div class="acciones">${acciones}</div></td>
@@ -93,7 +93,8 @@ export function iniciarLista({ alVer, alContinuar }) {
         const delMes = generadas.filter((f) => (f.fecha_emision ?? '').startsWith(prefijoMes))
         const suma = (lista) => lista.reduce((t, f) => t + Number(f.total || 0), 0)
 
-        const ultima = [...generadas].sort((a, b) => String(b.generada_at ?? b.fecha_emision ?? '').localeCompare(String(a.generada_at ?? a.fecha_emision ?? '')))[0]
+        // La más reciente = la de número más alto (numeric: true compara FV-0099 y FV-0100 como números)
+        const ultima = [...generadas].sort((a, b) => String(b.numero_factura).localeCompare(String(a.numero_factura), 'es', { numeric: true }))[0]
 
         document.getElementById('statMes').textContent = delMes.length
         document.getElementById('statTotal').textContent = pesos(suma(delMes))

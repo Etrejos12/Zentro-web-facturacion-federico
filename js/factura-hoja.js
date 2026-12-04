@@ -85,18 +85,16 @@ export function iniciarHoja() {
 
         // Emisor (veterinario)
         poner('emisor.nombre', config.responsable ?? 'Federico Arango V.')
-        const tarjeta = config.tarjeta_profesional
-        ponerOcultando('emisor.tarjeta', tarjeta ? (/^t\.?p/i.test(tarjeta.trim()) ? tarjeta : `T.P. ${tarjeta}`) : '')
+        // 'identificacion' es tu columna: ahí se escribe lo que debe verse bajo el nombre (p. ej. "C.C. 71.000.000 · T.P. 12345")
+        ponerOcultando('emisor.tarjeta', config.identificacion)
         ponerOcultando('emisor.telefono', config.telefono)
         ponerOcultando('emisor.correo', config.correo)
-        ponerOcultando('emisor.pie', config.pie_factura)
         if (config.logo_url) $('hojaLogo').src = config.logo_url
 
         // Encabezado de la factura
         numeroActual = f.numero_factura ?? ''
         poner('factura.numero', `N.° ${numeroActual}`)
         poner('factura.fecha', formatoFecha(f.fecha_emision))
-        poner('factura.forma_pago', f.forma_pago)
 
         // Cliente y ejemplar (lo que no exista en tu tabla se muestra "—")
         poner('cliente.nombre', cliente.nombre_completo)
@@ -126,16 +124,10 @@ export function iniciarHoja() {
         poner('factura.descuento', pesos(f.descuento))
         poner('factura.total', pesos(f.total))
 
-        // Pago: los datos del banco solo se muestran si se paga por transferencia
-        poner('pago.metodo', f.forma_pago)
-        poner('pago.banco', config.banco)
-        poner('pago.tipo', config.tipo_cuenta)
-        poner('pago.numero', config.numero_cuenta)
-        poner('pago.titular', config.titular_cuenta)
-        const esTransferencia = f.forma_pago === 'Transferencia'
-        document.querySelectorAll('#facturaHoja [data-solo-transferencia]').forEach((el) => {
-            el.hidden = !esTransferencia
-        })
+        // Datos de pago: texto libre guardado en tu columna pie_factura (banco, cuenta, Nequi…); se oculta si está vacío
+        const pago = (config.pie_factura ?? '').trim()
+        $('hojaPago').textContent = pago
+        $('bloquePago').hidden = !pago
 
         // Una factura nueva empieza sin fotos
         fotos = []
