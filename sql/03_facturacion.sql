@@ -1,65 +1,34 @@
 -- =====================================================================
 -- Zentro · Facturación Federico
--- Paso 3: generación de facturas (borradores, consecutivo seguro, datos del emisor)
--- Solo AGREGA o AJUSTA; no borra datos. Se puede ejecutar varias veces.
+-- Paso 3: generación de facturas, usando las tablas y columnas que YA existen.
+-- Solo agrega DOS columnas (en detalle_facturas) y la función que entrega el consecutivo.
+-- No borra ni modifica datos. Se puede ejecutar varias veces.
 -- Supabase > SQL Editor > New query > Run.
 -- =====================================================================
 
--- ---------- 1) FACTURAS ----------
--- Un borrador todavía no tiene número: se asigna al generarla.
--- (UNIQUE permite varios NULL, así que varios borradores no chocan.)
-alter table public.facturas
-    alter column numero_factura drop not null;
+-- ---------- 1) DETALLE: ejemplar y fecha de cada servicio ----------
+-- Son los únicos datos que no caben en columnas existentes:
+--   mascota_id     -> a qué ejemplar se le hizo el servicio (una factura puede tener varios)
+--   fecha_servicio -> cuándo se realizó
+-- mascotas.id es uuid, por eso la columna también.
+alter table public.detalle_facturas
+    add column if not exists mascota_id     uuid,
+    add column if not exists fecha_servicio date;
 
-alter table public.facturas
-    add column if not exists forma_pago  text,
-    add column if not exists created_at  timestamptz not null default now(),  -- cuándo se creó el borrador
-    add column if not exists generada_at timestamptz;                         -- cuándo se generó
-
--- Estados permitidos. "not valid" = solo se exige a las filas nuevas o modificadas.
-alter table public.facturas drop constraint if exists facturas_estado_chk;
-alter table public.facturas
-    add constraint facturas_estado_chk
-    check (estado in ('borrador', 'pendiente', 'pagada')) not valid;
-
--- El ejemplar de la factura debe existir en mascotas
-alter table public.facturas drop constraint if exists facturas_mascota_id_fkey;
-alter table public.facturas
-    add constraint facturas_mascota_id_fkey
+-- La línea debe apuntar a un ejemplar que exista ("not valid": no revisa filas viejas)
+alter table public.detalle_facturas drop constraint if exists detalle_facturas_mascota_id_fkey;
+alter table public.detalle_facturas
+    add constraint detalle_facturas_mascota_id_fkey
     foreign key (mascota_id) references public.mascotas (id)
     on delete restrict
     not valid;
 
--- ---------- 2) DETALLE: fecha en que se realizó cada servicio ----------
-alter table public.detalle_facturas
-    add column if not exists fecha_servicio date;
-
--- ---------- 3) DATOS DEL EMISOR (veterinario) y datos de pago ----------
-alter table public.configuracion_facturacion
-    add column if not exists tarjeta_profesional text,
-    add column if not exists banco               text,
-    add column if not exists tipo_cuenta         text,
-    add column if not exists numero_cuenta       text,
-    add column if not exists titular_cuenta      text;
-
--- Seguridad: misma regla que el resto de tablas (solo usuarios con sesión)
-alter table public.configuracion_facturacion enable row level security;
-
-drop policy if exists "Acceso autenticado" on public.configuracion_facturacion;
-create policy "Acceso autenticado"
-    on public.configuracion_facturacion
-    for all
-    to authenticated
-    using (true)
-    with check (true);
-
--- Que solo exista UNA fila de configuración
-create unique index if not exists configuracion_una_sola_fila
-    on public.configuracion_facturacion ((true));
-
--- ---------- 4) GENERAR FACTURA: consecutivo seguro ----------
--- consecutivo_actual = el PRÓXIMO número a entregar (si vale 251 y el prefijo es FV, la próxima es FV-0251).
--- El UPDATE bloquea la fila de configuración mientras se ejecuta, así que dos facturas generadas
+-- ---------- 2) GENERAR FACTURA: consecutivo seguro ----------
+-- Los borradores guardan un numero_factura provisional ('BORRADOR-xxxxxxxx') porque tu columna es obligatoria.
+-- Al generar, esta función lo reemplaza por el número real.
+-- configuracion_facturacion.consecutivo_actual = el PRÓXIMO número a entregar
+-- (si vale 251 y el prefijo es FV, la próxima es FV-0251).
+-- El UPDATE bloquea la fila de configuración mientras se ejecuta: dos facturas generadas
 -- casi a la vez nunca reciben el mismo número.
 create or replace function public.generar_factura(p_factura_id uuid)
 returns text
@@ -85,6 +54,9 @@ begin
     if not exists (select 1 from public.detalle_facturas where factura_id = p_factura_id) then
         raise exception 'La factura no tiene servicios';
     end if;
+    if exists (select 1 from public.detalle_facturas where factura_id = p_factura_id and mascota_id is null) then
+        raise exception 'Todos los servicios deben tener un ejemplar';
+    end if;
 
     update public.configuracion_facturacion
     set consecutivo_actual = coalesce(consecutivo_actual, 1) + 1
@@ -101,7 +73,6 @@ begin
     set numero_factura = v_codigo,
         estado         = 'pendiente',
         fecha_emision  = (now() at time zone 'America/Bogota')::date,   -- fecha de Colombia, no del servidor
-        generada_at    = now(),
         subtotal       = s.suma,
         total          = s.suma - coalesce(f.descuento, 0)
     from (

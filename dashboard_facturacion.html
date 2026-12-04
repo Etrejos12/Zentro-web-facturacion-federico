@@ -232,16 +232,6 @@
                                     <option value="">Selecciona un cliente…</option>
                                 </select>
                             </div>
-
-                            <div class="campo">
-                                <label for="facturaPago">Forma de pago</label>
-                                <select id="facturaPago">
-                                    <option>Transferencia</option>
-                                    <option>Efectivo</option>
-                                    <option>Tarjeta</option>
-                                    <option>Otro</option>
-                                </select>
-                            </div>
                         </div>
                     </div>
 
@@ -372,7 +362,6 @@
                                 </div>
                                 <div class="fv-numero" data-campo="factura.numero"></div>
                                 <div class="fv-fila"><span>Fecha de emisión</span><strong data-campo="factura.fecha"></strong></div>
-                                <div class="fv-fila"><span>Forma de pago</span><strong data-campo="factura.forma_pago"></strong></div>
                             </div>
                         </header>
 
@@ -427,15 +416,9 @@
 
                         <!-- Datos de pago y firma -->
                         <div class="fv-pie">
-                            <section class="fv-bloque">
+                            <section class="fv-bloque" id="bloquePago" hidden>
                                 <h3 class="fv-titulo"><i data-lucide="credit-card" class="icono"></i>Datos de pago</h3>
-                                <dl class="fv-cuerpo fv-datos">
-                                    <dt>Método de pago</dt><dd data-campo="pago.metodo"></dd>
-                                    <dt data-solo-transferencia>Banco</dt><dd data-solo-transferencia data-campo="pago.banco"></dd>
-                                    <dt data-solo-transferencia>Tipo de cuenta</dt><dd data-solo-transferencia data-campo="pago.tipo"></dd>
-                                    <dt data-solo-transferencia>Número de cuenta</dt><dd data-solo-transferencia data-campo="pago.numero"></dd>
-                                    <dt data-solo-transferencia>Titular</dt><dd data-solo-transferencia data-campo="pago.titular"></dd>
-                                </dl>
+                                <p class="fv-cuerpo fv-pago" id="hojaPago"></p>
                             </section>
 
                             <div class="fv-firma">
@@ -444,8 +427,6 @@
                                 <span data-campo="emisor.cargo">Médico Veterinario</span>
                             </div>
                         </div>
-
-                        <p class="fv-nota" data-campo="emisor.pie" hidden></p>
 
                     </article>
                 </div>

@@ -9,7 +9,6 @@ export function iniciarNueva({ alCambiar, alGenerar }) {
 
     const selCliente = $('facturaCliente')
     const selEjemplar = $('lineaEjemplar')   // el ejemplar se elige en cada línea, no en la factura
-    const selPago = $('facturaPago')
     const selServicio = $('lineaServicio')
     const inFecha = $('lineaFecha')
     const inCantidad = $('lineaCantidad')
@@ -228,7 +227,10 @@ export function iniciarNueva({ alCambiar, alGenerar }) {
 
         const cabecera = {
             documento_cliente: selCliente.value,
-            forma_pago: selPago.value,
+            // Tu columna mascota_id trae un valor aleatorio por defecto: se manda null a propósito,
+            // porque el ejemplar ahora va en cada línea (detalle_facturas.mascota_id)
+            mascota_id: null,
+            fecha_emision: hoyISO(),     // provisional; al generar, la base pone la fecha definitiva
             subtotal: t.subtotal,
             descuento: t.descuento,
             total: t.total,
@@ -236,6 +238,9 @@ export function iniciarNueva({ alCambiar, alGenerar }) {
         }
 
         if (!factura.id) {
+            // numero_factura es obligatorio en tu tabla: el borrador lleva uno provisional (BORRADOR-xxxxxxxx)
+            // que generar_factura reemplaza por el consecutivo real. Se crea solo al insertar, no al actualizar.
+            cabecera.numero_factura = 'BORRADOR-' + crypto.randomUUID().slice(0, 8)
             // .select('id').single() = "devuélveme el id de la fila que acabas de crear"
             const { data, error } = await supabase.from('facturas').insert(cabecera).select('id').single()
             if (error) {
@@ -346,7 +351,6 @@ export function iniciarNueva({ alCambiar, alGenerar }) {
         selCliente.value = ''
         clienteActual = ''
         llenarEjemplares('')
-        selPago.selectedIndex = 0
         selServicio.value = ''
         inFecha.value = hoyISO()
         inCantidad.value = 1
@@ -392,7 +396,6 @@ export function iniciarNueva({ alCambiar, alGenerar }) {
         selCliente.value = f.documento_cliente
         clienteActual = f.documento_cliente
         llenarEjemplares(f.documento_cliente)
-        selPago.value = f.forma_pago ?? selPago.options[0].value
         inDescuento.value = Number(f.descuento) || ''
         ocultarMensajes()
         marcarComoBorrador()

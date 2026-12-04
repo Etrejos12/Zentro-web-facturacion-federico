@@ -212,6 +212,14 @@
     font-weight: 600;
 }
 
+/* ---------- Datos de pago (texto libre) ---------- */
+
+.fv-pago {
+    margin: 0;
+    white-space: pre-line;      /* respeta los saltos de línea escritos en pie_factura */
+    font-weight: 600;
+}
+
 /* ---------- Ejemplares atendidos ---------- */
 
 .fv-ejemplares {
