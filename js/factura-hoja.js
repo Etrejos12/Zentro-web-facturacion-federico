@@ -70,15 +70,18 @@ export function iniciarHoja() {
         const f = rFactura.data
         const config = rConfig.data ?? {}
 
-        // El cliente y el ejemplar dependen de la factura, así que se piden después
-        const [rCliente, rEjemplar] = await Promise.all([
+        // El cliente y los ejemplares dependen de la factura, así que se piden después.
+        // Ejemplares = los distintos mascota_id de las líneas (o el de la cabecera en facturas viejas)
+        const idsEjemplares = [...new Set(rDetalle.data.map((d) => d.mascota_id ?? f.mascota_id).filter(Boolean))]
+        const [rCliente, rEjemplares] = await Promise.all([
             supabase.from('clientes').select('*').eq('documento', f.documento_cliente).maybeSingle(),
-            f.mascota_id
-                ? supabase.from('mascotas').select('*').eq('id', f.mascota_id).maybeSingle()
-                : Promise.resolve({ data: null }),
+            idsEjemplares.length
+                ? supabase.from('mascotas').select('*').in('id', idsEjemplares)
+                : Promise.resolve({ data: [] }),
         ])
         const cliente = rCliente.data ?? {}
-        const ejemplar = rEjemplar.data ?? {}
+        const ejemplares = rEjemplares.data ?? []
+        const nombreDe = Object.fromEntries(ejemplares.map((m) => [String(m.id), m['nombre paciente']]))
 
         // Emisor (veterinario)
         poner('emisor.nombre', config.responsable ?? 'Federico Arango V.')
@@ -102,16 +105,17 @@ export function iniciarHoja() {
         poner('cliente.direccion', cliente.direccion)
         poner('cliente.correo', cliente.email)
 
-        poner('ejemplar.nombre', ejemplar['nombre paciente'])
-        poner('ejemplar.especie', ejemplar.especie)
-        poner('ejemplar.raza', ejemplar.raza)
-        poner('ejemplar.sexo', ejemplar.sexo)
-        poner('ejemplar.edad', calcularEdad(ejemplar['fecha nacimiento']))
+        // Un renglón por ejemplar: "Sueño Millonario" y debajo "Equino · Criollo · Macho · 5 años"
+        $('hojaEjemplares').innerHTML = ejemplares.map((m) => {
+            const detalle = [m.especie, m.raza, m.sexo, calcularEdad(m['fecha nacimiento'])].filter(Boolean).join(' · ')
+            return `<li><strong>${escapar(m['nombre paciente'])}</strong>${detalle ? `<span>${escapar(detalle)}</span>` : ''}</li>`
+        }).join('') || '<li><strong>—</strong></li>'
 
         // Servicios y totales
         $('hojaLineas').innerHTML = rDetalle.data.map((d) => `
             <tr>
                 <td>${formatoFecha(d.fecha_servicio)}</td>
+                <td>${escapar(nombreDe[String(d.mascota_id ?? f.mascota_id)] ?? '—')}</td>
                 <td>${escapar(d.descripcion)}</td>
                 <td class="fv-centro">${Number(d.cantidad)}</td>
                 <td class="fv-num">${pesos(d.precio_unitario)}</td>

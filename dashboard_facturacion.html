@@ -234,13 +234,6 @@
                             </div>
 
                             <div class="campo">
-                                <label for="facturaEjemplar">Ejemplar <span class="req">*</span></label>
-                                <select id="facturaEjemplar" disabled>
-                                    <option value="">Primero elige un cliente</option>
-                                </select>
-                            </div>
-
-                            <div class="campo">
                                 <label for="facturaPago">Forma de pago</label>
                                 <select id="facturaPago">
                                     <option>Transferencia</option>
@@ -256,6 +249,12 @@
                         <h3><i data-lucide="clipboard-list" class="icono"></i>Servicios realizados</h3>
 
                         <div class="linea-nueva">
+                            <div class="campo">
+                                <label for="lineaEjemplar">Ejemplar</label>
+                                <select id="lineaEjemplar" disabled>
+                                    <option value="">Primero elige un cliente</option>
+                                </select>
+                            </div>
                             <div class="campo">
                                 <label for="lineaServicio">Servicio</label>
                                 <select id="lineaServicio">
@@ -284,6 +283,7 @@
                                 <thead>
                                     <tr>
                                         <th>Fecha</th>
+                                        <th>Ejemplar</th>
                                         <th>Servicio</th>
                                         <th>Cantidad</th>
                                         <th>Valor unitario</th>
@@ -390,14 +390,8 @@
                             </section>
 
                             <section class="fv-bloque">
-                                <h3 class="fv-titulo"><i data-lucide="paw-print" class="icono"></i>Datos del ejemplar</h3>
-                                <dl class="fv-cuerpo fv-datos">
-                                    <dt>Nombre</dt><dd data-campo="ejemplar.nombre"></dd>
-                                    <dt>Especie</dt><dd data-campo="ejemplar.especie"></dd>
-                                    <dt>Raza</dt><dd data-campo="ejemplar.raza"></dd>
-                                    <dt>Sexo</dt><dd data-campo="ejemplar.sexo"></dd>
-                                    <dt>Edad</dt><dd data-campo="ejemplar.edad"></dd>
-                                </dl>
+                                <h3 class="fv-titulo"><i data-lucide="paw-print" class="icono"></i>Ejemplares atendidos</h3>
+                                <ul class="fv-cuerpo fv-ejemplares" id="hojaEjemplares"></ul>
                             </section>
                         </div>
 
@@ -408,6 +402,7 @@
                                 <thead>
                                     <tr>
                                         <th>Fecha</th>
+                                        <th>Ejemplar</th>
                                         <th>Servicio / Procedimiento</th>
                                         <th class="fv-centro">Cantidad</th>
                                         <th class="fv-num">Valor unitario</th>

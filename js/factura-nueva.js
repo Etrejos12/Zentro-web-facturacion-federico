@@ -1,4 +1,4 @@
-// Pestaña "Nueva factura": se arma un borrador (cliente, ejemplar, servicios con fecha) y se guarda
+// Pestaña "Nueva factura": se arma un borrador (cliente y, por cada servicio, el ejemplar y la fecha) y se guarda
 // cuantas veces haga falta. Al "Generar", la base le asigna el número consecutivo.
 import { supabase } from './supabase.js'
 import { escapar, pesos, formatoFecha, hoyISO } from './utilidades.js'
@@ -8,7 +8,7 @@ export function iniciarNueva({ alCambiar, alGenerar }) {
     const $ = (id) => document.getElementById(id)
 
     const selCliente = $('facturaCliente')
-    const selEjemplar = $('facturaEjemplar')
+    const selEjemplar = $('lineaEjemplar')   // el ejemplar se elige en cada línea, no en la factura
     const selPago = $('facturaPago')
     const selServicio = $('lineaServicio')
     const inFecha = $('lineaFecha')
@@ -61,7 +61,7 @@ export function iniciarNueva({ alCambiar, alGenerar }) {
     }
 
     // Los ejemplares que se pueden elegir son los del cliente seleccionado
-    function llenarEjemplares(documento, seleccionarId = '') {
+    function llenarEjemplares(documento) {
         const suyos = mascotas.filter((m) => m.documento_cliente === documento)
 
         if (!documento) {
@@ -75,11 +75,28 @@ export function iniciarNueva({ alCambiar, alGenerar }) {
                 '<option value="">Selecciona un ejemplar…</option>' +
                 suyos.map((m) => `<option value="${escapar(m.id)}">${escapar(m['nombre paciente'])}</option>`).join('')
             selEjemplar.disabled = false
-            selEjemplar.value = seleccionarId
         }
     }
 
-    selCliente.addEventListener('change', () => llenarEjemplares(selCliente.value))
+    // Las líneas guardan ejemplares del cliente anterior: si se cambia de cliente hay que vaciarlas
+    let clienteActual = ''
+
+    selCliente.addEventListener('change', async () => {
+        if (factura.lineas.length > 0 && selCliente.value !== clienteActual) {
+            const seguro = await confirmar(
+                'Al cambiar de cliente se quitan los servicios ya agregados, porque pertenecen a ejemplares del otro cliente. ¿Continuar?',
+                'Cambiar cliente'
+            )
+            if (!seguro) {
+                selCliente.value = clienteActual   // se devuelve al cliente anterior
+                return
+            }
+            factura.lineas = []
+            pintarLineas()
+        }
+        clienteActual = selCliente.value
+        llenarEjemplares(clienteActual)
+    })
 
     // Al elegir un servicio del catálogo se rellena su precio (se puede cambiar para esta factura)
     selServicio.addEventListener('change', () => {
@@ -88,6 +105,8 @@ export function iniciarNueva({ alCambiar, alGenerar }) {
     })
 
     // ---------- Líneas de servicios ----------
+    const nombreEjemplar = (id) => mascotas.find((m) => String(m.id) === String(id))?.['nombre paciente'] ?? '—'
+
     function calcularTotales() {
         const subtotal = factura.lineas.reduce((t, l) => t + l.cantidad * l.precio_unitario, 0)
         const descuento = Math.max(0, Number(inDescuento.value) || 0)
@@ -100,6 +119,7 @@ export function iniciarNueva({ alCambiar, alGenerar }) {
         tbody.innerHTML = factura.lineas.map((l, i) => `
             <tr>
                 <td>${formatoFecha(l.fecha_servicio)}</td>
+                <td>${escapar(nombreEjemplar(l.mascota_id))}</td>
                 <td>${escapar(l.descripcion)}</td>
                 <td>${l.cantidad}</td>
                 <td>${pesos(l.precio_unitario)}</td>
@@ -128,12 +148,14 @@ export function iniciarNueva({ alCambiar, alGenerar }) {
         const cantidad = Number(inCantidad.value)
         const precio = Number(inPrecio.value)
 
+        if (!selEjemplar.value) return mostrarError('Elige el ejemplar al que se le hizo el servicio.')
         if (!servicio) return mostrarError('Elige el servicio que quieres agregar.')
         if (!inFecha.value) return mostrarError('Indica la fecha en que se realizó el servicio.')
         if (!(cantidad > 0)) return mostrarError('La cantidad debe ser mayor a 0.')
         if (inPrecio.value === '' || precio < 0) return mostrarError('Escribe el valor unitario (0 o más).')
 
         factura.lineas.push({
+            mascota_id: selEjemplar.value,
             servicio_id: servicio.id,
             descripcion: servicio.nombre,       // se guarda el nombre tal cual: si luego cambia el catálogo, la factura no cambia
             fecha_servicio: inFecha.value,
@@ -141,8 +163,11 @@ export function iniciarNueva({ alCambiar, alGenerar }) {
             precio_unitario: precio,
         })
         // Siempre en orden de fecha (el orden de aparición se mantiene entre fechas iguales)
-        factura.lineas.sort((a, b) => a.fecha_servicio.localeCompare(b.fecha_servicio))
+        factura.lineas.sort((a, b) =>
+            a.fecha_servicio.localeCompare(b.fecha_servicio) ||
+            nombreEjemplar(a.mascota_id).localeCompare(nombreEjemplar(b.mascota_id)))
 
+        // El ejemplar se deja elegido: lo normal es agregar varios servicios seguidos al mismo ejemplar
         selServicio.value = ''
         inCantidad.value = 1
         inPrecio.value = ''
@@ -191,7 +216,6 @@ export function iniciarNueva({ alCambiar, alGenerar }) {
         if (t.descuento > t.subtotal) return 'El descuento no puede ser mayor que el subtotal.'
 
         if (paraGenerar) {
-            if (!selEjemplar.value) return 'Elige el ejemplar al que se le hizo el servicio.'
             if (factura.lineas.length === 0) return 'Agrega al menos un servicio.'
         }
         return null
@@ -204,7 +228,6 @@ export function iniciarNueva({ alCambiar, alGenerar }) {
 
         const cabecera = {
             documento_cliente: selCliente.value,
-            mascota_id: selEjemplar.value || null,
             forma_pago: selPago.value,
             subtotal: t.subtotal,
             descuento: t.descuento,
@@ -242,6 +265,7 @@ export function iniciarNueva({ alCambiar, alGenerar }) {
             const { error: errorLineas } = await supabase.from('detalle_facturas').insert(
                 factura.lineas.map((l) => ({
                     factura_id: factura.id,
+                    mascota_id: l.mascota_id,
                     servicio_id: l.servicio_id,
                     descripcion: l.descripcion,
                     fecha_servicio: l.fecha_servicio,
@@ -320,6 +344,7 @@ export function iniciarNueva({ alCambiar, alGenerar }) {
     function limpiar() {
         factura = nuevaVacia()
         selCliente.value = ''
+        clienteActual = ''
         llenarEjemplares('')
         selPago.selectedIndex = 0
         selServicio.value = ''
@@ -355,6 +380,7 @@ export function iniciarNueva({ alCambiar, alGenerar }) {
         factura = {
             id: f.id,
             lineas: rDetalle.data.map((d) => ({
+                mascota_id: d.mascota_id ?? f.mascota_id,   // facturas viejas: el ejemplar estaba en la cabecera
                 servicio_id: d.servicio_id,
                 descripcion: d.descripcion,
                 fecha_servicio: d.fecha_servicio,
@@ -364,7 +390,8 @@ export function iniciarNueva({ alCambiar, alGenerar }) {
         }
 
         selCliente.value = f.documento_cliente
-        llenarEjemplares(f.documento_cliente, f.mascota_id ?? '')
+        clienteActual = f.documento_cliente
+        llenarEjemplares(f.documento_cliente)
         selPago.value = f.forma_pago ?? selPago.options[0].value
         inDescuento.value = Number(f.descuento) || ''
         ocultarMensajes()

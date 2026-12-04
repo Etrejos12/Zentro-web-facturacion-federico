@@ -212,6 +212,29 @@
     font-weight: 600;
 }
 
+/* ---------- Ejemplares atendidos ---------- */
+
+.fv-ejemplares {
+    margin: 0;
+    list-style: none;
+}
+
+.fv-ejemplares li + li {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--fv-linea);
+}
+
+.fv-ejemplares strong {
+    display: block;
+    color: var(--fv-tinta);
+}
+
+.fv-ejemplares span {
+    color: var(--fv-muted);
+    font-size: 13px;
+}
+
 /* ---------- Tabla de servicios ---------- */
 
 .fv-tabla {

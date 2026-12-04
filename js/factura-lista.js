@@ -16,13 +16,14 @@ export function iniciarLista({ alVer, alContinuar }) {
     // ---------- Leer ----------
     async function recargar() {
         // Tres consultas independientes: se lanzan a la vez
-        const [rFacturas, rClientes, rMascotas] = await Promise.all([
+        const [rFacturas, rClientes, rMascotas, rLineas] = await Promise.all([
             supabase.from('facturas').select('*').order('created_at', { ascending: false }),
             supabase.from('clientes').select('documento, nombre_completo'),
             supabase.from('mascotas').select('*'),
+            supabase.from('detalle_facturas').select('factura_id, mascota_id'),
         ])
 
-        const fallo = rFacturas.error || rClientes.error || rMascotas.error
+        const fallo = rFacturas.error || rClientes.error || rMascotas.error || rLineas.error
         if (fallo) {
             console.error(fallo)
             return
@@ -30,13 +31,20 @@ export function iniciarLista({ alVer, alContinuar }) {
 
         // Diccionarios para buscar rápido: { documento: nombre } y { id: nombre del ejemplar }
         const nombreCliente = Object.fromEntries(rClientes.data.map((c) => [c.documento, c.nombre_completo]))
-        const nombreEjemplar = Object.fromEntries(rMascotas.data.map((m) => [m.id, m['nombre paciente']]))
+        const nombreEjemplar = Object.fromEntries(rMascotas.data.map((m) => [String(m.id), m['nombre paciente']]))
+
+        // Ejemplares distintos de cada factura: { idFactura: Set de mascota_id }
+        const porFactura = {}
+        for (const l of rLineas.data) {
+            if (l.mascota_id) (porFactura[l.factura_id] ??= new Set()).add(String(l.mascota_id))
+        }
 
         facturas = rFacturas.data.map((f) => ({
             ...f,
             estado: f.estado ?? 'borrador',
             cliente: nombreCliente[f.documento_cliente] ?? f.documento_cliente,
-            ejemplar: f.mascota_id ? (nombreEjemplar[f.mascota_id] ?? '—') : '—',
+            ejemplar: [...(porFactura[f.id] ?? (f.mascota_id ? [String(f.mascota_id)] : []))]
+                .map((id) => nombreEjemplar[id] ?? '—').join(', ') || '—',
         }))
 
         pintar()
