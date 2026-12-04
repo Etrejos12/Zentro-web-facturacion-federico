@@ -60,6 +60,8 @@ begin
 
     update public.configuracion_facturacion
     set consecutivo_actual = coalesce(consecutivo_actual, 1) + 1
+    -- Supabase rechaza UPDATE sin WHERE. Solo hay una fila de configuración: se toma esa.
+    where id = (select id from public.configuracion_facturacion order by id limit 1)
     returning coalesce(prefijo, 'FV'), consecutivo_actual - 1
     into v_prefijo, v_numero;
 
