@@ -228,7 +228,6 @@ export function iniciarNueva({ alCambiar, alGenerar }) {
 
         const cabecera = {
             documento_cliente: selCliente.value,
-            forma_pago: selPago.value,
             subtotal: t.subtotal,
             descuento: t.descuento,
             total: t.total,

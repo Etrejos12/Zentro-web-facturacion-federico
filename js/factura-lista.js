@@ -17,7 +17,7 @@ export function iniciarLista({ alVer, alContinuar }) {
     async function recargar() {
         // Tres consultas independientes: se lanzan a la vez
         const [rFacturas, rClientes, rMascotas, rLineas] = await Promise.all([
-            supabase.from('facturas').select('*').order('created_at', { ascending: false }),
+            supabase.from('facturas').select('*').order('fecha_emision', { ascending: false }),
             supabase.from('clientes').select('documento, nombre_completo'),
             supabase.from('mascotas').select('*'),
             supabase.from('detalle_facturas').select('factura_id, mascota_id'),
