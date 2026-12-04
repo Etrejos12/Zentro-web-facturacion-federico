@@ -12,9 +12,7 @@ alter table public.clientes
     add column if not exists created_at timestamptz not null default now();
 -- Los clientes que ya existían quedan con la fecha de hoy como registro.
 
--- MASCOTAS: datos que lleva la factura (especie, raza, sexo, microchip)
+-- MASCOTAS: datos que lleva la factura (raza, sexo)
 alter table public.mascotas
-    add column if not exists especie   text,
     add column if not exists raza      text,
-    add column if not exists sexo      text,
-    add column if not exists microchip text;
+    add column if not exists sexo      text;
