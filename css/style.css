@@ -1406,3 +1406,90 @@ a.btn:hover {
     -webkit-mask: url('../assets/ejemplar.png') center / contain no-repeat;
     mask: url('../assets/ejemplar.png') center / contain no-repeat;
 }
+
+/* El caballo alado es una silueta con detalle: se dibuja un poco más grande que los iconos de línea */
+.icono-ejemplar {
+    width: 24px;
+    height: 24px;
+}
+
+.chip-mascotas .icono-ejemplar {
+    width: 18px;
+    height: 18px;
+}
+
+.stat-icono .icono-ejemplar {
+    width: 34px;
+    height: 34px;
+}
+
+.fv-hoja .icono-ejemplar {
+    width: 24px;
+    height: 24px;
+    color: var(--fv-acento);
+}
+
+/* ---------- Arreglos de desborde en celular (iPhone/Safari) ---------- */
+
+/* Los <input type="date"> de iOS traen un ancho propio y se salen de su caja: se les obliga a respetarla */
+input[type="date"] {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    -webkit-appearance: none;
+    appearance: none;
+    text-align: left;
+}
+
+/* Que ningún campo ni su contenedor pueda ser más ancho que la pantalla */
+.linea-nueva .campo,
+.fila-datos .campo {
+    min-width: 0;
+}
+
+/* Totales: la etiqueta larga "Descuento ($, opcional)" ahora puede partirse en dos líneas
+   y el campo se encoge en lugar de empujar la caja fuera de la pantalla */
+.totales-fila label {
+    white-space: normal;
+}
+
+.totales-fila input {
+    flex: 0 1 140px;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+@media (max-width: 900px) {
+    .totales-factura {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+/* Un hijo de grid/flex no se encoge por debajo de su contenido (min-width: auto por defecto).
+   Con la tabla de servicios, el panel se estiraba más que la pantalla; con min-width: 0 se
+   ajusta al ancho disponible y la tabla se desplaza dentro de su propia caja (.tabla-scroll). */
+.factura-form,
+.factura-form > *,
+.contenedor_principal,
+[role="tabpanel"],
+[role="tabpanel"] > * {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.tabla-scroll {
+    max-width: 100%;
+}
+
+/* Cabecera del panel (título + etiqueta + botón): si no cabe en una línea, el botón baja a la siguiente */
+.panel-cabecera {
+    flex-wrap: wrap;
+}
+
+.panel-titulo {
+    flex-wrap: wrap;
+    min-width: 0;
+}
