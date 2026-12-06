@@ -86,7 +86,7 @@ function iniciar() {
                 <td>${escapar(c.documento)}</td>
                 <td>${escapar(c.telefono ?? '—')}</td>
                 <td>${escapar(c.email ?? '—')}</td>
-                <td><span class="chip-mascotas"><i data-lucide="paw-print" class="icono"></i>${c.mascotas}</span></td>
+                <td><span class="chip-mascotas"><span class="icono icono-ejemplar" aria-hidden="true"></span>${c.mascotas}</span></td>
                 <td>${fechaCorta(c.created_at)}</td>
                 <td>
                     <div class="acciones">

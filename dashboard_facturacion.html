@@ -289,7 +289,7 @@
                         <div class="totales-factura">
                             <div class="totales-fila"><span>Subtotal</span><strong id="totalSubtotal">$ 0</strong></div>
                             <div class="totales-fila">
-                                <label for="facturaDescuento">Descuento ($)</label>
+                                <label for="facturaDescuento">Descuento ($, opcional)</label>
                                 <input type="number" id="facturaDescuento" min="0" step="1" inputmode="numeric" placeholder="0">
                             </div>
                             <div class="totales-fila totales-final"><span>Total</span><strong id="totalFinal">$ 0</strong></div>
@@ -379,7 +379,7 @@
                             </section>
 
                             <section class="fv-bloque">
-                                <h3 class="fv-titulo"><i data-lucide="paw-print" class="icono"></i>Ejemplares atendidos</h3>
+                                <h3 class="fv-titulo"><span class="icono icono-ejemplar" aria-hidden="true"></span>Ejemplares atendidos</h3>
                                 <ul class="fv-cuerpo fv-ejemplares" id="hojaEjemplares"></ul>
                             </section>
                         </div>
@@ -403,7 +403,7 @@
 
                             <div class="fv-totales">
                                 <div class="fv-fila"><span>Subtotal</span><strong data-campo="factura.subtotal"></strong></div>
-                                <div class="fv-fila"><span>Descuento</span><strong data-campo="factura.descuento"></strong></div>
+                                <div class="fv-fila" id="filaDescuento"><span>Descuento</span><strong data-campo="factura.descuento"></strong></div>
                                 <div class="fv-total"><span>Total</span><span data-campo="factura.total"></span></div>
                             </div>
                         </section>

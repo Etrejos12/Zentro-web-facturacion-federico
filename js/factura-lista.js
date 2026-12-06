@@ -68,7 +68,7 @@ export function iniciarLista({ alVer, alContinuar }) {
             <tr data-id="${escapar(f.id)}" data-estado="${escapar(f.estado)}">
                 <td><strong>${f.estado === 'borrador' ? 'Sin número' : escapar(f.numero_factura)}</strong></td>
                 <td>${escapar(f.cliente)}</td>
-                <td><span class="con-icono"><i data-lucide="paw-print" class="icono"></i>${escapar(f.ejemplar)}</span></td>
+                <td><span class="con-icono"><span class="icono icono-ejemplar" aria-hidden="true"></span>${escapar(f.ejemplar)}</span></td>
                 <td>${formatoFecha(f.fecha_emision)}</td>
                 <td>${pesos(f.total)}</td>
                 <td><span class="estado ${escapar(f.estado)}">${ETIQUETAS[f.estado] ?? escapar(f.estado)}</span></td>

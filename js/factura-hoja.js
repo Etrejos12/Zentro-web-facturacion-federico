@@ -53,6 +53,15 @@ export function iniciarHoja() {
         return `${anios} ${anios === 1 ? 'año' : 'años'}`
     }
 
+    function soloTarjetaProfesional(texto) {
+        const partes = String(texto ?? '').split(/[·|;,\n]+/).map((p) => p.trim()).filter(Boolean)
+        const tp = partes.find((p) => /^t\.?\s?p/i.test(p))
+        if (tp) return tp
+        // Sin "T.P.": si el texto no menciona cédula/NIT, se toma como la tarjeta
+        const sinCedula = partes.filter((p) => !/c\.?\s?c|c[eé]dula|nit/i.test(p))
+        return sinCedula.length ? `T.P. ${sinCedula[0]}` : ''
+    }
+
     // ---------- Cargar una factura ----------
     async function mostrar(id) {
         const [rFactura, rDetalle, rConfig] = await Promise.all([
@@ -85,8 +94,10 @@ export function iniciarHoja() {
 
         // Emisor (veterinario)
         poner('emisor.nombre', config.responsable ?? 'Federico Arango V.')
-        // 'identificacion' es tu columna: ahí se escribe lo que debe verse bajo el nombre (p. ej. "C.C. 71.000.000 · T.P. 12345")
-        ponerOcultando('emisor.tarjeta', config.identificacion)
+        // En la factura solo va la tarjeta profesional, no la cédula.
+        // 'identificacion' puede traer ambas ("C.C. 71.123.456 · T.P. 39635"): se parte por los separadores
+        // y se toma solo el pedazo que empieza por T.P. Si solo hay un número suelto, se asume que es la T.P.
+        ponerOcultando('emisor.tarjeta', soloTarjetaProfesional(config.identificacion))
         ponerOcultando('emisor.telefono', config.telefono)
         ponerOcultando('emisor.correo', config.correo)
         if (config.logo_url) $('hojaLogo').src = config.logo_url
@@ -122,6 +133,8 @@ export function iniciarHoja() {
 
         poner('factura.subtotal', pesos(f.subtotal))
         poner('factura.descuento', pesos(f.descuento))
+        // El descuento es opcional: si es 0 (o está vacío) la fila no aparece en la factura
+        $('filaDescuento').hidden = !(Number(f.descuento) > 0)
         poner('factura.total', pesos(f.total))
 
         // Datos de pago: texto libre guardado en tu columna pie_factura (banco, cuenta, Nequi…); se oculta si está vacío

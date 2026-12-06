@@ -1396,3 +1396,13 @@ a.btn:hover {
         justify-content: center;
     }
 }
+
+/* ---------- Icono de ejemplar (imagen propia en lugar de la huella) ----------
+   La imagen (assets/ejemplar.png) es solo una silueta: se usa como "máscara" y se pinta con
+   background-color: currentColor, así toma el mismo color que el texto o icono de su alrededor. */
+.icono-ejemplar {
+    display: inline-block;
+    background-color: currentColor;
+    -webkit-mask: url('../assets/ejemplar.png') center / contain no-repeat;
+    mask: url('../assets/ejemplar.png') center / contain no-repeat;
+}
