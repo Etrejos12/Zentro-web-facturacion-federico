@@ -258,6 +258,29 @@
         </form>
     </dialog>
 
+    <!-- ===== Ventana: ejemplares de un cliente (ver y editar) ===== -->
+    <dialog class="modal" id="modalEjemplares" aria-labelledby="tituloEjemplares">
+        <div class="modal-cabecera">
+            <h2 id="tituloEjemplares"><span class="icono icono-ejemplar" aria-hidden="true"></span><span id="nombreClienteEjemplares">Ejemplares</span></h2>
+            <button type="button" class="icon-btn" data-cerrar aria-label="Cerrar ventana">
+                <i data-lucide="x" class="icono"></i>
+            </button>
+        </div>
+
+        <div class="modal-cuerpo">
+            <p class="modal-nota" id="datosClienteEjemplares"></p>
+            <ul class="lista-ejemplares" id="listaEjemplares"></ul>
+            <p class="sin-resultados" id="sinEjemplares" hidden>Este cliente aún no tiene ejemplares.</p>
+
+            <div class="modal-pie">
+                <button type="button" class="btn btn-secundario" data-cerrar>Cerrar</button>
+                <button type="button" class="btn" id="btnAgregarEjemplarCliente">
+                    <i data-lucide="plus" class="icono"></i>Agregar ejemplar
+                </button>
+            </div>
+        </div>
+    </dialog>
+
     <script src="https://unpkg.com/lucide@latest"></script>
     <script>lucide.createIcons();</script>
     <script type="module" src="js/clientes.js"></script>

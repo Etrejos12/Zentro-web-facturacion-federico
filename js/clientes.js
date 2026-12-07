@@ -1,7 +1,7 @@
 // Página de clientes: lista leída desde Supabase. Las ventanas de "Nuevo cliente" / "Nuevo ejemplar" viven en modales.js.
 import { supabase } from './supabase.js'
 import { iniciarModales } from './modales.js'
-import { escapar } from './utilidades.js'
+import { escapar, formatoFecha } from './utilidades.js'
 
 // ---------- 1. ¿Hay sesión iniciada? ----------
 // Sin sesión, las reglas RLS no dejarían leer ni guardar nada: se devuelve al login.
@@ -29,6 +29,9 @@ function iniciar() {
     const fechaCorta = (iso) =>
         new Date(iso).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' })
 
+    const modalEjemplares = document.getElementById('modalEjemplares')
+    let documentoViendo = null   // cliente cuya ventana de ejemplares está abierta
+
     // ---------- 3. Leer clientes de la base ----------
     // Cada cliente queda como { documento, nombre_completo, telefono, email, direccion, created_at, mascotas }
     // donde "mascotas" es un número que calculamos aquí.
@@ -41,7 +44,7 @@ function iniciar() {
                 .from('clientes')
                 .select('documento, nombre_completo, telefono, email, created_at')
                 .order('nombre_completo', { ascending: true }),
-            supabase.from('mascotas').select('documento_cliente')
+            supabase.from('mascotas').select('*')   // todas las columnas: dos llevan espacio en el nombre
         ])
 
         if (resClientes.error || resMascotas.error) {
@@ -52,13 +55,19 @@ function iniciar() {
 
         // Un ejemplar pertenece a un cliente cuando documento_cliente == documento del cliente.
         // Se cuenta cuántos ejemplares hay por documento: { '123': 2, '456': 1 }
-        const conteo = {}
+        // También se guarda la lista completa de ejemplares de cada cliente (para la ventana "Ver").
+        const porCliente = {}
         for (const m of resMascotas.data) {
-            conteo[m.documento_cliente] = (conteo[m.documento_cliente] ?? 0) + 1
+            ;(porCliente[m.documento_cliente] ??= []).push(m)
         }
 
-        clientes = resClientes.data.map((c) => ({ ...c, mascotas: conteo[c.documento] ?? 0 }))
+        clientes = resClientes.data.map((c) => ({
+            ...c,
+            ejemplares: (porCliente[c.documento] ?? []).sort((a, b) => a['nombre paciente'].localeCompare(b['nombre paciente'])),
+            mascotas: (porCliente[c.documento] ?? []).length,
+        }))
         pintarTabla()
+        if (modalEjemplares.open) pintarEjemplares()   // si la ventana está abierta, se refresca
     }
 
     function pintarTabla() {
@@ -81,7 +90,7 @@ function iniciar() {
         cuerpoTabla.innerHTML = clientes.map((c) => {
             const nombre = c.nombre_completo ?? c.documento   // si no tiene nombre, se muestra el documento
             return `
-            <tr>
+            <tr data-documento="${escapar(c.documento)}">
                 <td><div class="cliente"><span class="avatar">${escapar(iniciales(nombre))}</span>${escapar(nombre)}</div></td>
                 <td>${escapar(c.documento)}</td>
                 <td>${escapar(c.telefono ?? '—')}</td>
@@ -90,8 +99,8 @@ function iniciar() {
                 <td>${fechaCorta(c.created_at)}</td>
                 <td>
                     <div class="acciones">
-                        <button type="button" class="icon-btn" title="Ver"><i data-lucide="eye" class="icono"></i></button>
-                        <button type="button" class="icon-btn" title="Editar"><i data-lucide="pencil" class="icono"></i></button>
+                        <button type="button" class="icon-btn" data-accion="ver" title="Ver ejemplares"><i data-lucide="eye" class="icono"></i></button>
+                        <button type="button" class="icon-btn" data-accion="editar" title="Editar cliente"><i data-lucide="pencil" class="icono"></i></button>
                         <button type="button" class="icon-btn" title="Eliminar"><i data-lucide="trash-2" class="icono"></i></button>
                     </div>
                 </td>
@@ -102,13 +111,73 @@ function iniciar() {
         if (window.lucide) lucide.createIcons()
     }
 
-    // ---------- 4. Ventanas emergentes ----------
+    // ---------- 4. Ventana "Ejemplares del cliente" ----------
+    const edadTexto = (iso) => {
+        if (!iso) return 'Sin fecha de nacimiento'
+        return `Nació el ${formatoFecha(iso)}`
+    }
+
+    function pintarEjemplares() {
+        const cliente = clientes.find((c) => c.documento === documentoViendo)
+        if (!cliente) return
+
+        document.getElementById('nombreClienteEjemplares').textContent = `Ejemplares de ${cliente.nombre_completo ?? cliente.documento}`
+        document.getElementById('datosClienteEjemplares').textContent = `Documento ${cliente.documento}`
+        document.getElementById('sinEjemplares').hidden = cliente.ejemplares.length > 0
+
+        document.getElementById('listaEjemplares').innerHTML = cliente.ejemplares.map((m) => `
+            <li class="item-ejemplar">
+                <span class="icono icono-ejemplar" aria-hidden="true"></span>
+                <div>
+                    <strong>${escapar(m['nombre paciente'])}</strong>
+                    <small>${escapar(edadTexto(m['fecha nacimiento']))}</small>
+                </div>
+                <button type="button" class="icon-btn" data-editar-ejemplar="${escapar(m.id)}"
+                        title="Editar ejemplar" aria-label="Editar ${escapar(m['nombre paciente'])}">
+                    <i data-lucide="pencil" class="icono"></i>
+                </button>
+            </li>`).join('')
+
+        if (window.lucide) lucide.createIcons()
+    }
+
+    modalEjemplares.querySelectorAll('[data-cerrar]').forEach((b) => b.addEventListener('click', () => modalEjemplares.close()))
+    modalEjemplares.addEventListener('click', (e) => { if (e.target === modalEjemplares) modalEjemplares.close() })
+
+    // ---------- 5. Ventanas emergentes ----------
     // Cuando se guarda un cliente o un ejemplar, se vuelve a cargar la lista (y sus números)
     const { abrirCliente, abrirEjemplar } = iniciarModales({ alGuardar: cargarClientes })
 
-    document.getElementById('btnNuevoCliente').addEventListener('click', abrirCliente)
+    document.getElementById('btnNuevoCliente').addEventListener('click', () => abrirCliente())
     document.getElementById('btnNuevaMascota').addEventListener('click', () => abrirEjemplar())
 
-    // ---------- 5. Arranque ----------
+    // Un solo detector para los botones Ver / Editar de todas las filas
+    cuerpoTabla.addEventListener('click', (e) => {
+        const boton = e.target.closest('[data-accion]')
+        if (!boton) return
+        const documento = boton.closest('tr').dataset.documento
+        const cliente = clientes.find((c) => c.documento === documento)
+        if (!cliente) return
+
+        if (boton.dataset.accion === 'editar') abrirCliente(cliente)
+        if (boton.dataset.accion === 'ver') {
+            documentoViendo = documento
+            pintarEjemplares()
+            modalEjemplares.showModal()
+        }
+    })
+
+    // Dentro de la ventana de ejemplares: editar uno o agregar otro (se abre encima de esta ventana)
+    document.getElementById('listaEjemplares').addEventListener('click', (e) => {
+        const boton = e.target.closest('[data-editar-ejemplar]')
+        if (!boton) return
+        const cliente = clientes.find((c) => c.documento === documentoViendo)
+        const ejemplar = cliente?.ejemplares.find((m) => String(m.id) === boton.dataset.editarEjemplar)
+        if (ejemplar) abrirEjemplar(documentoViendo, ejemplar)
+    })
+
+    document.getElementById('btnAgregarEjemplarCliente').addEventListener('click', () => abrirEjemplar(documentoViendo))
+
+    // ---------- 6. Arranque ----------
     cargarClientes()
 }

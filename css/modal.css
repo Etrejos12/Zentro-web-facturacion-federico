@@ -214,3 +214,40 @@
         justify-content: center;
     }
 }
+
+/* ---------- Ejemplares de un cliente (ventana "Ver") ---------- */
+.lista-ejemplares {
+    display: grid;
+    gap: 10px;
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+}
+
+.item-ejemplar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;   /* icono | nombre y fecha | botón de editar */
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(199, 184, 155, 0.18);
+    border-radius: 14px;
+}
+
+.item-ejemplar small {
+    display: block;
+    color: var(--salvia);
+}
+
+/* Campos que no se pueden cambiar al editar (documento del cliente, dueño del ejemplar) */
+.modal input[readonly],
+.modal select:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* El atributo hidden debe ganarle a display: inline-flex de .btn */
+.modal [hidden] {
+    display: none !important;
+}
