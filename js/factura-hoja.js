@@ -114,9 +114,9 @@ export function iniciarHoja() {
         poner('cliente.direccion', cliente.direccion)
         poner('cliente.correo', cliente.email)
 
-        // Un renglón por ejemplar: "Sueño Millonario" y debajo "Equino · Criollo · Macho · 5 años"
+        // Un renglón por ejemplar: "Sueño Millonario" y debajo "5 años"
         $('hojaEjemplares').innerHTML = ejemplares.map((m) => {
-            const detalle = [m.raza, m.sexo, calcularEdad(m['fecha nacimiento'])].filter(Boolean).join(' · ')
+            const detalle = [calcularEdad(m['fecha nacimiento'])].filter(Boolean).join(' · ')
             return `<li><strong>${escapar(m['nombre paciente'])}</strong>${detalle ? `<span>${escapar(detalle)}</span>` : ''}</li>`
         }).join('') || '<li><strong>—</strong></li>'
 
