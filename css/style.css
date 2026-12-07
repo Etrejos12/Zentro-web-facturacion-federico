@@ -1493,3 +1493,40 @@ input[type="date"] {
     flex-wrap: wrap;
     min-width: 0;
 }
+
+/* ---------- Menú: sombreado que se desliza (ver js/menu-animado.js) ---------- */
+
+nav {
+    position: relative;                 /* el sombreado se posiciona respecto al menú */
+}
+
+.nav-indicador {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background: rgba(11, 13, 13, 0.45);
+    border: 1px solid rgba(199, 184, 155, 0.30);
+    border-radius: 12px;
+    pointer-events: none;               /* no intercepta los clics: pasan al enlace de abajo */
+    /* La curva arranca rápido y frena suave al llegar: se siente "fluido" */
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Cuando el sombreado es propio, el enlace activo ya no pinta su propio fondo; solo conserva el color */
+nav.con-indicador a.active {
+    background: none;
+    border-color: transparent;
+}
+
+/* Los enlaces quedan por encima del sombreado (z-index solo funciona en elementos con position) */
+nav.con-indicador a {
+    position: relative;
+    z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nav-indicador {
+        transition: none;
+    }
+}
