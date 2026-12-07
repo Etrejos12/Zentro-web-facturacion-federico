@@ -59,9 +59,11 @@ export function iniciarLista({ alVer, alContinuar }) {
                 <button type="button" class="icon-btn" data-accion="eliminar" title="Eliminar borrador"><i data-lucide="trash-2" class="icono"></i></button>`,
             pendiente: `
                 <button type="button" class="icon-btn" data-accion="ver" title="Ver y descargar"><i data-lucide="eye" class="icono"></i></button>
-                <button type="button" class="icon-btn" data-accion="pagar" title="Marcar como pagada"><i data-lucide="check-circle" class="icono"></i></button>`,
+                <button type="button" class="icon-btn" data-accion="pagar" title="Marcar como pagada"><i data-lucide="check-circle" class="icono"></i></button>
+                <button type="button" class="icon-btn" data-accion="eliminar" title="Eliminar factura"><i data-lucide="trash-2" class="icono"></i></button>`,
             pagada: `
-                <button type="button" class="icon-btn" data-accion="ver" title="Ver y descargar"><i data-lucide="eye" class="icono"></i></button>`,
+                <button type="button" class="icon-btn" data-accion="ver" title="Ver y descargar"><i data-lucide="eye" class="icono"></i></button>
+                <button type="button" class="icon-btn" data-accion="eliminar" title="Eliminar factura"><i data-lucide="trash-2" class="icono"></i></button>`,
         }[f.estado] ?? ''
 
         return `
@@ -161,10 +163,22 @@ export function iniciarLista({ alVer, alContinuar }) {
         }
 
         if (accion === 'eliminar') {
-            if (!(await confirmar('¿Eliminar este borrador? No se puede deshacer.', 'Eliminar'))) return
-            // El detalle se borra solo (la llave de detalle_facturas tiene ON DELETE CASCADE)
-            const { error } = await supabase.from('facturas').delete().eq('id', id).eq('estado', 'borrador')
-            if (error) console.error(error)
+            const fila = boton.closest('tr')
+            const generada = fila.dataset.estado !== 'borrador'
+            const numero = fila.querySelector('td strong').textContent
+
+            const mensaje = generada
+                ? `¿Eliminar la factura ${numero}? Se borra para siempre y su número no se vuelve a usar (el consecutivo no retrocede).`
+                : '¿Eliminar este borrador? No se puede deshacer.'
+            if (!(await confirmar(mensaje, 'Eliminar'))) return
+
+            // Primero las líneas y luego la factura: no depende de que la base tenga borrado en cascada
+            const { error: errorLineas } = await supabase.from('detalle_facturas').delete().eq('factura_id', id)
+            const { error } = errorLineas ? { error: errorLineas } : await supabase.from('facturas').delete().eq('id', id)
+            if (error) {
+                console.error(error)
+                alert('No se pudo eliminar la factura. Intenta de nuevo.')
+            }
             await recargar()
         }
     }
