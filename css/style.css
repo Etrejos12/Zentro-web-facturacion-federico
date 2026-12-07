@@ -1509,11 +1509,14 @@ nav {
     border: 1px solid rgba(199, 184, 155, 0.30);
     border-radius: 12px;
     pointer-events: none;               /* no intercepta los clics: pasan al enlace de abajo */
-    /* La curva arranca rápido y frena suave al llegar: se siente "fluido" */
-    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;             /* avisa al navegador que se va a mover: lo prepara en la GPU */
+    /* La curva arranca rápida y frena suave al llegar: se siente "fluido".
+       Solo se anima transform (no top ni height): es lo único que la GPU mueve sin recalcular el diseño. */
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Cuando el sombreado es propio, el enlace activo ya no pinta su propio fondo; solo conserva el color */
+/* Cuando el sombreado es propio, el enlace activo ya no pinta su propio fondo; solo conserva el color.
+   (Si el JavaScript no cargara, esta clase no existe y el enlace se ve sombreado como antes.) */
 nav.con-indicador a.active {
     background: none;
     border-color: transparent;

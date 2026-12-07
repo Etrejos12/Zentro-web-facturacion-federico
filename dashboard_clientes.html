@@ -4,11 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="assets/logo-principal.png" type="image/x-icon">
+    <link rel="preconnect" href="https://unpkg.com" crossorigin>
+    <link rel="preconnect" href="https://esm.sh" crossorigin>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/modal.css">
     <link rel="stylesheet" href="css/responsive.css">
     <script type="module" src="js/responsive.js"></script>
-    <script type="module" src="js/menu-animado.js"></script>
     <title>Clientes</title>
 </head>
 <body>
@@ -31,6 +32,7 @@
                     <li><a href="dashboard_configuracion.html"><i data-lucide="settings" class="icono"></i>Configuración</a></li>
                 </ul>
             </nav>
+            <script src="js/menu-animado.js"></script>
 
             <div class="sidebar-usuario">
                 <span class="usuario-avatar"><i data-lucide="user" class="icono"></i></span>
@@ -283,7 +285,7 @@
         </div>
     </dialog>
 
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
     <script>lucide.createIcons();</script>
     <script type="module" src="js/clientes.js"></script>
 </body>

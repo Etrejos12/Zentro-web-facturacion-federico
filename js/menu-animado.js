@@ -4,13 +4,15 @@
 // Cada sección es una página distinta, así que al navegar el navegador carga una página nueva.
 // Truco: antes de irnos guardamos dónde estaba el sombreado (sessionStorage) y la página nueva
 // lo dibuja primero ahí y enseguida lo mueve a su sitio con una transición CSS.
+//
+// IMPORTANTE (rendimiento): este archivo es un script normal, no un módulo, y se carga justo
+// DESPUÉS de </nav>. Así se ejecuta antes del primer pintado de la página y la animación arranca
+// de inmediato, sin esperar a Lucide, a Supabase ni a los módulos (que son lo que hacía que se viera "lagueada").
+(() => {
+    const nav = document.querySelector('.sidebar nav')
+    const activo = nav?.querySelector('a.active')
+    if (!nav || !activo) return
 
-const nav = document.querySelector('.sidebar nav')
-const activo = nav?.querySelector('a.active')
-
-if (nav && activo) iniciar()
-
-function iniciar() {
     const CLAVE = 'zentro-menu-posicion'
 
     // El sombreado es un elemento propio (no el fondo del enlace) para poder moverlo
@@ -28,6 +30,14 @@ function iniciar() {
         indicador.style.transform = `translateY(${top}px)`
     }
 
+    // Coloca sin animar: apaga la transición, mueve, obliga a dibujar y vuelve a encenderla
+    const colocarSinAnimar = (pos) => {
+        indicador.style.transition = 'none'
+        colocar(pos)
+        indicador.getBoundingClientRect()
+        indicador.style.transition = ''
+    }
+
     const guardar = (pos) => {
         try { sessionStorage.setItem(CLAVE, JSON.stringify(pos)) } catch { /* modo privado: se ignora */ }
     }
@@ -40,31 +50,20 @@ function iniciar() {
 
     if (anterior && !sinMovimiento && anterior.top !== destino.top) {
         // 1) Sin transición, se coloca donde estaba en la página anterior
-        indicador.style.transition = 'none'
-        colocar(anterior)
-        indicador.getBoundingClientRect()   // obliga al navegador a "dibujar" esa posición antes de seguir
+        colocarSinAnimar(anterior)
 
-        // 2) Se enciende la transición y se manda al lugar de esta página: ahí se ve el deslizamiento
-        requestAnimationFrame(() => {
-            indicador.style.transition = ''
-            colocar(destino)
-        })
+        // 2) En el siguiente cuadro se manda al lugar de esta página: ahí se ve el deslizamiento
+        requestAnimationFrame(() => colocar(destino))
     } else {
-        indicador.style.transition = 'none'
-        colocar(destino)
-        indicador.getBoundingClientRect()
-        indicador.style.transition = ''
+        colocarSinAnimar(destino)
     }
 
     guardar(destino)
 
     // Si cambia el tamaño de la ventana, el menú puede cambiar de medidas: se recoloca sin animar
     window.addEventListener('resize', () => {
-        indicador.style.transition = 'none'
         const pos = medir()
-        colocar(pos)
+        colocarSinAnimar(pos)
         guardar(pos)
-        indicador.getBoundingClientRect()
-        indicador.style.transition = ''
     })
-}
+})()
