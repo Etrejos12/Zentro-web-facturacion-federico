@@ -47,9 +47,20 @@
     color: var(--fv-texto);
     font-size: 14px;
     line-height: 1.35;
-    background: #fff;
     border-radius: 10px;
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+
+    /* Marca de agua: el logo, ya muy tenue (assets/logo-marca-agua.png), centrado sobre el fondo blanco.
+       Se declara con "background" junto al color para que quede DETRÁS de todo el contenido.
+       - center: centrado en la hoja
+       - 70% auto: ocupa el 70 % del ancho y conserva su proporción
+       - no-repeat: una sola vez, sin mosaico */
+    background: #fff url('../assets/logo-marca-agua.png') center / 70% auto no-repeat;
+
+    /* Si la factura ocupa 2 páginas al imprimir, cada página recibe su propia marca de agua centrada
+       (sin esto, una sola imagen se partiría entre las dos páginas) */
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
 }
 
 .fv-hoja .icono {
