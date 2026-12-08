@@ -1533,3 +1533,14 @@ nav.con-indicador a {
         transition: none;
     }
 }
+
+/* Botón rojo para acciones que no se pueden deshacer (por ejemplo, eliminar un cliente) */
+.btn.btn-peligro {
+    color: #fff;
+    background: linear-gradient(135deg, #b3402f, #8a2a1d);
+    border-color: rgba(255, 160, 140, 0.45);
+}
+
+.btn.btn-peligro:hover {
+    filter: brightness(1.12);
+}

@@ -285,6 +285,17 @@
         </div>
     </dialog>
 
+    <!-- Ventana de confirmación (la usa confirmar.js) -->
+    <dialog class="modal modal-chico" id="modalConfirmar" aria-labelledby="textoConfirmar">
+        <form method="dialog" class="modal-cuerpo">
+            <p class="confirmar-texto" id="textoConfirmar"></p>
+            <div class="modal-pie">
+                <button type="submit" value="no" class="btn btn-secundario">Cancelar</button>
+                <button type="submit" value="si" class="btn" id="btnConfirmarSi">Aceptar</button>
+            </div>
+        </form>
+    </dialog>
+
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
     <script>lucide.createIcons();</script>
     <script type="module" src="js/clientes.js"></script>

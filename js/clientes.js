@@ -2,6 +2,7 @@
 import { supabase } from './supabase.js'
 import { iniciarModales } from './modales.js'
 import { escapar, formatoFecha } from './utilidades.js'
+import { confirmar } from './confirmar.js'
 
 // ---------- 1. ¿Hay sesión iniciada? ----------
 // Sin sesión, las reglas RLS no dejarían leer ni guardar nada: se devuelve al login.
@@ -101,7 +102,7 @@ function iniciar() {
                     <div class="acciones">
                         <button type="button" class="icon-btn" data-accion="ver" title="Ver ejemplares"><i data-lucide="eye" class="icono"></i></button>
                         <button type="button" class="icon-btn" data-accion="editar" title="Editar cliente"><i data-lucide="pencil" class="icono"></i></button>
-                        <button type="button" class="icon-btn" title="Eliminar"><i data-lucide="trash-2" class="icono"></i></button>
+                        <button type="button" class="icon-btn" data-accion="eliminar" title="Eliminar cliente"><i data-lucide="trash-2" class="icono"></i></button>
                     </div>
                 </td>
             </tr>`
@@ -160,12 +161,52 @@ function iniciar() {
         if (!cliente) return
 
         if (boton.dataset.accion === 'editar') abrirCliente(cliente)
+        if (boton.dataset.accion === 'eliminar') eliminarCliente(cliente)
         if (boton.dataset.accion === 'ver') {
             documentoViendo = documento
             pintarEjemplares()
             modalEjemplares.showModal()
         }
     })
+
+    // ---------- Eliminar cliente ----------
+    async function eliminarCliente(cliente) {
+        const nombre = cliente.nombre_completo ?? cliente.documento
+
+        // Se cuentan las facturas para que la advertencia diga exactamente qué se va a perder
+        const { data: facturas, error: errorCuenta } = await supabase
+            .from('facturas')
+            .select('id')
+            .eq('documento_cliente', cliente.documento)
+        if (errorCuenta) {
+            console.error(errorCuenta)
+            alert('No se pudo revisar las facturas de este cliente. Intenta de nuevo.')
+            return
+        }
+
+        const nEjemplares = cliente.ejemplares.length
+        const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`
+
+        const mensaje =
+            `¿Seguro que quieres eliminar a ${nombre}? ` +
+            `Se borrarán también para siempre ${plural(nEjemplares, 'ejemplar', 'ejemplares')} ` +
+            `y ${plural(facturas.length, 'factura', 'facturas')} relacionadas con este cliente ` +
+            '(incluidas las ya generadas o pagadas). Esta acción no se puede deshacer.'
+
+        // El tercer valor (true) pinta el botón de rojo
+        if (!(await confirmar(mensaje, 'Sí, eliminar todo', true))) return
+
+        // rpc() llama a la función eliminar_cliente de la base: borra todo junto o no borra nada
+        const { error } = await supabase.rpc('eliminar_cliente', { p_documento: cliente.documento })
+        if (error) {
+            console.error(error)
+            alert('No se pudo eliminar el cliente. Intenta de nuevo.')
+            return
+        }
+
+        if (modalEjemplares.open && documentoViendo === cliente.documento) modalEjemplares.close()
+        await cargarClientes()
+    }
 
     // Dentro de la ventana de ejemplares: editar uno o agregar otro (se abre encima de esta ventana)
     document.getElementById('listaEjemplares').addEventListener('click', (e) => {
