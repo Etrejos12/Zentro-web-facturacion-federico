@@ -325,7 +325,8 @@
     display: block;
     width: 100%;
     aspect-ratio: 4 / 3;
-    object-fit: cover;          /* recorta para llenar la caja sin deformar la foto */
+    object-fit: contain;        /* por defecto la foto se ve ENTERA, sin cortar; cada foto puede cambiarlo (estilo en línea) */
+    background: #f1f4ee;        /* color de las bandas que quedan al lado de una foto que no llena el recuadro */
     border-radius: 6px;
 }
 
@@ -450,6 +451,42 @@
     height: 48px;
     object-fit: cover;
     border-radius: 8px;
+}
+
+/* Controles de encuadre de cada foto (debajo de miniatura y descripción) */
+.fv-foto-ajuste {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    grid-column: 1 / -1;            /* ocupa todo el ancho de la fila del grid */
+    color: var(--salvia);
+    font-size: 0.85rem;
+}
+
+.fv-foto-ajuste label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.fv-foto-ajuste [hidden] {
+    display: none;                  /* el atributo hidden debe ganarle al display: flex de los label */
+}
+
+.fv-foto-ajuste label:first-child {
+    flex: 1 1 260px;                /* el desplegable de encuadre toma el ancho disponible */
+}
+
+.fv-foto-ajuste select {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 28px 6px 10px;     /* margen derecho extra para que el texto no pise la flecha */
+}
+
+.fv-foto-ajuste input[type="range"] {
+    width: 110px;
+    accent-color: var(--arena);     /* pinta el control deslizante con el color de la paleta */
 }
 
 /* ---------- Pantallas angostas ---------- */
