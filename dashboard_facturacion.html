@@ -440,6 +440,47 @@
     </div>
 
     <!-- Ventana de confirmación (la usa confirmar.js) -->
+    <!-- Editor de encuadre de una foto (lo usa js/editor-foto.js) -->
+    <dialog class="modal modal-foto" id="modalFoto" aria-labelledby="tituloFoto">
+        <div class="modal-cabecera">
+            <h2 id="tituloFoto"><i data-lucide="crop" class="icono"></i>Ajustar foto</h2>
+            <button type="button" class="icon-btn" id="editorCancelar" aria-label="Cerrar sin aplicar">
+                <i data-lucide="x" class="icono"></i>
+            </button>
+        </div>
+
+        <div class="modal-cuerpo">
+            <p class="modal-nota">
+                Arrastra la foto para moverla. Acércala o aléjala con la rueda del mouse, el control de zoom
+                o pellizcando con dos dedos. Lo que ves dentro del recuadro es lo que saldrá en la factura.
+            </p>
+
+            <div class="editor-foto-marco" id="editorMarco">
+                <img id="editorImg" alt="Foto que se está ajustando" draggable="false">
+            </div>
+
+            <div class="editor-foto-controles">
+                <button type="button" class="icon-btn" id="editorMenos" title="Alejar" aria-label="Alejar">
+                    <i data-lucide="zoom-out" class="icono"></i>
+                </button>
+                <input type="range" id="editorZoom" min="100" max="500" step="1" value="100" aria-label="Zoom">
+                <button type="button" class="icon-btn" id="editorMas" title="Acercar" aria-label="Acercar">
+                    <i data-lucide="zoom-in" class="icono"></i>
+                </button>
+                <output id="editorZoomTexto" for="editorZoom">100%</output>
+                <button type="button" class="btn btn-secundario" id="editorReset">
+                    <i data-lucide="rotate-ccw" class="icono"></i>Restablecer
+                </button>
+            </div>
+
+            <div class="modal-pie">
+                <button type="button" class="btn" id="editorGuardar">
+                    <i data-lucide="check" class="icono"></i>Aplicar
+                </button>
+            </div>
+        </div>
+    </dialog>
+
     <dialog class="modal modal-chico" id="modalConfirmar" aria-labelledby="textoConfirmar">
         <form method="dialog" class="modal-cuerpo">
             <p class="confirmar-texto" id="textoConfirmar"></p>

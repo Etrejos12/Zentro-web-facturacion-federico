@@ -251,3 +251,56 @@
 .modal [hidden] {
     display: none !important;
 }
+
+/* ---------- Editor de encuadre de fotos (js/editor-foto.js) ---------- */
+
+.modal-foto {
+    width: min(640px, calc(100% - 32px));
+}
+
+/* El marco tiene la MISMA proporción (4:3) que los recuadros de fotos de la factura */
+.editor-foto-marco {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;               /* lo que sale del marco no se ve: es lo que se recorta en la factura */
+    background: #f1f4ee;            /* mismo color de las bandas que se ven en la factura */
+    border: 1px solid rgba(199, 184, 155, 0.30);
+    border-radius: 12px;
+    cursor: grab;                   /* manita abierta: se puede arrastrar */
+    touch-action: none;             /* en pantalla táctil, arrastrar mueve la foto y no desplaza la página */
+    user-select: none;
+}
+
+.editor-foto-marco.arrastrando {
+    cursor: grabbing;               /* manita cerrada mientras se arrastra */
+}
+
+/* La foto se posiciona con left/top/width/height calculados por JavaScript */
+.editor-foto-marco img {
+    position: absolute;
+    max-width: none;                /* evita que un estilo general la encoja */
+    pointer-events: none;           /* los eventos los recibe el marco, no la imagen */
+    -webkit-user-drag: none;
+}
+
+.editor-foto-controles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+    margin-top: 16px;
+}
+
+.editor-foto-controles input[type="range"] {
+    flex: 1 1 140px;                /* el control deslizante toma el espacio que sobra */
+    min-width: 0;
+    accent-color: var(--arena);
+}
+
+.editor-foto-controles output {
+    min-width: 3.2em;
+    color: var(--salvia);
+    font-variant-numeric: tabular-nums;   /* los dígitos ocupan el mismo ancho: el texto no "baila" */
+    text-align: right;
+}

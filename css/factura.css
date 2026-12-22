@@ -453,40 +453,10 @@
     border-radius: 8px;
 }
 
-/* Controles de encuadre de cada foto (debajo de miniatura y descripción) */
-.fv-foto-ajuste {
+/* Los dos botones de cada foto (ajustar y quitar) van juntos */
+.fv-foto-botones {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 16px;
-    grid-column: 1 / -1;            /* ocupa todo el ancho de la fila del grid */
-    color: var(--salvia);
-    font-size: 0.85rem;
-}
-
-.fv-foto-ajuste label {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.fv-foto-ajuste [hidden] {
-    display: none;                  /* el atributo hidden debe ganarle al display: flex de los label */
-}
-
-.fv-foto-ajuste label:first-child {
-    flex: 1 1 260px;                /* el desplegable de encuadre toma el ancho disponible */
-}
-
-.fv-foto-ajuste select {
-    flex: 1;
-    min-width: 0;
-    padding: 6px 28px 6px 10px;     /* margen derecho extra para que el texto no pise la flecha */
-}
-
-.fv-foto-ajuste input[type="range"] {
-    width: 110px;
-    accent-color: var(--arena);     /* pinta el control deslizante con el color de la paleta */
+    gap: 6px;
 }
 
 /* ---------- Pantallas angostas ---------- */

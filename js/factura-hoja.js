@@ -2,6 +2,7 @@
 // fotos (solo en el navegador, nunca se suben) y descargar el PDF.
 import { supabase } from './supabase.js'
 import { escapar, pesos, formatoFecha } from './utilidades.js'
+import { editarFoto } from './editor-foto.js'
 
 const MAX_FOTOS = 12
 const LADO_MAXIMO = 1280   // las fotos se reducen a 1280 px por el lado más largo para que el PDF no pese
@@ -19,9 +20,10 @@ export function iniciarHoja() {
     const avisoOriginal = aviso.textContent
 
     let numeroActual = ''
-    // Cada foto: { src: 'data:image/jpeg;base64,...', leyenda: '', ajuste: 'completa' | 'llenar', x: 0-100, y: 0-100 }
-    //   ajuste 'completa' = se ve la foto entera (puede dejar bandas a los lados)
-    //   ajuste 'llenar'   = llena todo el recuadro recortando; x e y eligen qué parte queda visible
+    // Cada foto: { src, leyenda, zoom, ox, oy, vista }
+    //   src   = la foto original reducida (siempre se conserva, para poder volver a ajustarla)
+    //   vista = la foto ya recortada con el editor (si no se ajustó, no existe y se usa src)
+    //   zoom, ox, oy = el encuadre elegido, para reabrir el editor donde se dejó
     let fotos = []
 
     // ---------- Rellenar los campos de la hoja ----------
@@ -181,7 +183,7 @@ export function iniciarHoja() {
         for (const archivo of fotosInput.files) {
             if (fotos.length >= MAX_FOTOS) break
             try {
-                fotos.push({ src: await comprimir(archivo), leyenda: '', ajuste: 'completa', x: 50, y: 50 })
+                fotos.push({ src: await comprimir(archivo), leyenda: '', zoom: 1, ox: 0, oy: 0, vista: null })
             } catch (error) {
                 console.error(error)
                 fallidas++
@@ -196,46 +198,27 @@ export function iniciarHoja() {
         else aviso.textContent = avisoOriginal
     })
 
-    // Estilo en línea de la imagen en la hoja según el ajuste elegido para esa foto.
-    //  object-fit: contain -> muestra la foto completa dentro del recuadro (sin cortar nada)
-    //  object-fit: cover   -> llena el recuadro y recorta lo que sobre
-    //  object-position     -> con "cover", decide qué parte queda a la vista (50% 50% = el centro)
-    const estiloFoto = (f) =>
-        f.ajuste === 'llenar'
-            ? `object-fit: cover; object-position: ${f.x}% ${f.y}%`
-            : 'object-fit: contain'
-
     function pintarFotos() {
         // Lista para el veterinario: miniatura, leyenda, encuadre y botón de quitar (no se imprime)
         fotosAdmin.innerHTML = fotos.map((foto, i) => `
             <li class="fv-foto-admin">
-                <img src="${foto.src}" alt="Foto ${i + 1}">
+                <img src="${foto.vista ?? foto.src}" alt="Foto ${i + 1}">
                 <input type="text" value="${escapar(foto.leyenda)}" maxlength="80" data-leyenda="${i}"
                        placeholder="Descripción de la foto (opcional)" aria-label="Descripción de la foto ${i + 1}">
-                <button type="button" class="icon-btn" data-quitar-foto="${i}" title="Quitar foto" aria-label="Quitar foto ${i + 1}">
-                    <i data-lucide="trash-2" class="icono"></i>
-                </button>
-
-                <div class="fv-foto-ajuste">
-                    <label>Encuadre
-                        <select data-ajuste="${i}" aria-label="Encuadre de la foto ${i + 1}">
-                            <option value="completa"${foto.ajuste === 'completa' ? ' selected' : ''}>Foto completa (sin cortar)</option>
-                            <option value="llenar"${foto.ajuste === 'llenar' ? ' selected' : ''}>Llenar el recuadro (recorta)</option>
-                        </select>
-                    </label>
-                    <label data-mover="${i}"${foto.ajuste === 'llenar' ? '' : ' hidden'}>Izquierda ↔ derecha
-                        <input type="range" min="0" max="100" value="${foto.x}" data-x="${i}" aria-label="Mover la foto ${i + 1} horizontalmente">
-                    </label>
-                    <label data-mover="${i}"${foto.ajuste === 'llenar' ? '' : ' hidden'}>Arriba ↕ abajo
-                        <input type="range" min="0" max="100" value="${foto.y}" data-y="${i}" aria-label="Mover la foto ${i + 1} verticalmente">
-                    </label>
+                <div class="fv-foto-botones">
+                    <button type="button" class="icon-btn" data-ajustar-foto="${i}" title="Ajustar encuadre (mover y zoom)" aria-label="Ajustar encuadre de la foto ${i + 1}">
+                        <i data-lucide="crop" class="icono"></i>
+                    </button>
+                    <button type="button" class="icon-btn" data-quitar-foto="${i}" title="Quitar foto" aria-label="Quitar foto ${i + 1}">
+                        <i data-lucide="trash-2" class="icono"></i>
+                    </button>
                 </div>
             </li>`).join('')
 
         // Lo que aparece en la hoja
         $('hojaFotos').innerHTML = fotos.map((foto, i) => `
             <figure class="fv-foto">
-                <img class="fv-foto-img" src="${foto.src}" style="${estiloFoto(foto)}" data-img-foto="${i}" alt="Foto ${i + 1} del registro fotográfico">
+                <img class="fv-foto-img" src="${foto.vista ?? foto.src}" alt=""Foto ${i + 1} del registro fotográfico">
                 <figcaption data-pie-foto="${i}">${escapar(foto.leyenda)}</figcaption>
             </figure>`).join('')
 
@@ -243,43 +226,30 @@ export function iniciarHoja() {
         if (window.lucide) lucide.createIcons()
     }
 
-    // Cambiar el estilo de UNA foto en la hoja sin volver a dibujar todo (así el control deslizante no se corta al arrastrar)
-    const refrescarFoto = (i) => {
-        document.querySelector(`[data-img-foto="${i}"]`).style.cssText = estiloFoto(fotos[i])
-    }
-
-    // Al escribir la descripción o mover un control deslizante, se actualiza la hoja al instante
+    // Al escribir la descripción, se actualiza el pie de la foto en la hoja sin volver a dibujar todo
     fotosAdmin.addEventListener('input', (e) => {
         const caja = e.target.closest('[data-leyenda]')
-        if (caja) {
-            const i = Number(caja.dataset.leyenda)
-            fotos[i].leyenda = caja.value
-            document.querySelector(`[data-pie-foto="${i}"]`).textContent = caja.value
+        if (!caja) return
+        const i = Number(caja.dataset.leyenda)
+        fotos[i].leyenda = caja.value
+        document.querySelector(`[data-pie-foto="${i}"]`).textContent = caja.value
+    })
+
+    fotosAdmin.addEventListener('click', async (e) => {
+        const ajustar = e.target.closest('[data-ajustar-foto]')
+        if (ajustar) {
+            const foto = fotos[Number(ajustar.dataset.ajustarFoto)]
+            const resultado = await editarFoto(foto)   // null si canceló
+            if (resultado) {
+                Object.assign(foto, resultado)         // copia zoom, ox, oy y vista a la foto
+                pintarFotos()
+            }
             return
         }
-        const deslizador = e.target.closest('[data-x], [data-y]')
-        if (deslizador) {
-            const eje = 'x' in deslizador.dataset ? 'x' : 'y'
-            const i = Number(deslizador.dataset[eje])
-            fotos[i][eje] = Number(deslizador.value)
-            refrescarFoto(i)
-        }
-    })
 
-    // Al cambiar el encuadre (completa / llenar) se muestran u ocultan los controles de mover
-    fotosAdmin.addEventListener('change', (e) => {
-        const lista = e.target.closest('[data-ajuste]')
-        if (!lista) return
-        const i = Number(lista.dataset.ajuste)
-        fotos[i].ajuste = lista.value
-        fotosAdmin.querySelectorAll(`[data-mover="${i}"]`).forEach((c) => (c.hidden = lista.value !== 'llenar'))
-        refrescarFoto(i)
-    })
-
-    fotosAdmin.addEventListener('click', (e) => {
-        const boton = e.target.closest('[data-quitar-foto]')
-        if (!boton) return
-        fotos.splice(Number(boton.dataset.quitarFoto), 1)
+        const quitar = e.target.closest('[data-quitar-foto]')
+        if (!quitar) return
+        fotos.splice(Number(quitar.dataset.quitarFoto), 1)
         pintarFotos()
     })
 
