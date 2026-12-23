@@ -120,31 +120,11 @@
                 <article class="vidrio panel cobros">
                     <h3><i data-lucide="wallet" class="icono"></i>Pendientes por cobro</h3>
 
-                    <ul class="cobros-lista">
-                        <li class="vidrio-interno cobro">
-                            <div class="cobro-info">
-                                <span class="cobro-icono"><i data-lucide="clock" class="icono"></i></span>
-                                <div>
-                                    <strong>Luna (Max Rojas)</strong>
-                                    <small>Vence en 3 días</small>
-                                </div>
-                            </div>
-                            <span class="monto">$120.000</span>
-                        </li>
+                    <!-- Las filas las crea js/dashboard.js con las facturas en estado "pendiente" -->
+                    <ul class="cobros-lista" id="cobrosLista"></ul>
+                    <p class="cobros-vacio" id="cobrosVacio" hidden>No hay facturas pendientes por cobrar.</p>
 
-                        <li class="vidrio-interno cobro">
-                            <div class="cobro-info">
-                                <span class="cobro-icono vencido"><i data-lucide="alert-circle" class="icono"></i></span>
-                                <div>
-                                    <strong>Toby (Ana Gómez)</strong>
-                                    <small>Vencida hace 5 días</small>
-                                </div>
-                            </div>
-                            <span class="monto vencido">$85.000</span>
-                        </li>
-                    </ul>
-
-                    <p class="total">Total pendiente: <strong>$205.000</strong></p>
+                    <p class="total">Total pendiente: <strong id="totalPendiente">$0</strong></p>
                 </article>
 
             </section>

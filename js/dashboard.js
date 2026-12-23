@@ -2,6 +2,7 @@
 import { supabase } from './supabase.js'
 import { iniciarModales } from './modales.js'
 import { iniciarServicios } from './servicios.js'
+import { escapar, pesos } from './utilidades.js'
 
 // Sin sesión no hay permiso para leer: se devuelve al login
 const { data: { session } } = await supabase.auth.getSession()
@@ -10,6 +11,7 @@ if (!session) {
     window.location.replace('index.html')
 } else {
     cargarResumen()
+    cargarPendientes()
     iniciarAccionesRapidas()
 }
 
@@ -49,10 +51,70 @@ async function cargarResumen() {
     escribir('facturasMes', facturasMes)
 }
 
+// Máximo de filas visibles en el panel (el total siempre suma TODAS las pendientes)
+const MAX_PENDIENTES = 5
+
+// Días enteros desde una fecha AAAA-MM-DD hasta hoy. Se compara a mediodía para evitar saltos por zona horaria.
+function diasDesde(fechaISO) {
+    const [a, m, d] = String(fechaISO).slice(0, 10).split('-').map(Number)
+    const emitida = new Date(a, m - 1, d, 12)
+    const hoy = new Date()
+    hoy.setHours(12, 0, 0, 0)
+    return Math.round((hoy - emitida) / 86400000)
+}
+
+function textoAntiguedad(dias) {
+    if (dias <= 0) return 'Emitida hoy'
+    if (dias === 1) return 'Emitida ayer'
+    return `Emitida hace ${dias} días`
+}
+
+// Facturas con estado "pendiente": las más antiguas primero, porque son las más urgentes de cobrar
+async function cargarPendientes() {
+    const [rFacturas, rClientes] = await Promise.all([
+        supabase.from('facturas').select('*').eq('estado', 'pendiente').order('fecha_emision', { ascending: true }),
+        supabase.from('clientes').select('documento, nombre_completo'),
+    ])
+
+    if (rFacturas.error || rClientes.error) {
+        console.error(rFacturas.error || rClientes.error)
+        return
+    }
+
+    const nombre = Object.fromEntries(rClientes.data.map((c) => [c.documento, c.nombre_completo]))
+    const lista = document.getElementById('cobrosLista')
+    const total = rFacturas.data.reduce((suma, f) => suma + Number(f.total || 0), 0)
+
+    document.getElementById('totalPendiente').textContent = pesos(total)
+    document.getElementById('cobrosVacio').hidden = rFacturas.data.length > 0
+
+    const filas = rFacturas.data.slice(0, MAX_PENDIENTES).map((f) => {
+        const dias = diasDesde(f.fecha_emision)
+        const antigua = dias >= 30      // desde 30 días se marca en rojo
+        return `
+            <li class="vidrio-interno cobro">
+                <div class="cobro-info">
+                    <span class="cobro-icono${antigua ? ' vencido' : ''}"><i data-lucide="${antigua ? 'alert-circle' : 'clock'}" class="icono"></i></span>
+                    <div>
+                        <strong>${escapar(nombre[f.documento_cliente] ?? f.documento_cliente)}</strong>
+                        <small>${escapar(f.numero_factura)} · ${textoAntiguedad(dias)}</small>
+                    </div>
+                </div>
+                <span class="monto${antigua ? ' vencido' : ''}">${pesos(f.total)}</span>
+            </li>`
+    })
+
+    const resto = rFacturas.data.length - MAX_PENDIENTES
+    if (resto > 0) filas.push(`<li class="cobros-mas">y ${resto} más en Facturas</li>`)
+
+    lista.innerHTML = filas.join('')
+    window.lucide?.createIcons()    // dibuja los iconos de las filas recién creadas
+}
+
 // Las acciones rápidas de crear cliente y ejemplar abren la ventana emergente en esta misma página
 function iniciarAccionesRapidas() {
     // Al guardar, se vuelven a calcular los números del resumen
-    const { abrirCliente, abrirEjemplar } = iniciarModales({ alGuardar: cargarResumen })
+    const { abrirCliente, abrirEjemplar } = iniciarModales({ alGuardar: () => { cargarResumen(); cargarPendientes() } })
 
     // Los accesos son enlaces <a href="#">: preventDefault evita que el navegador salte al inicio de la página
     document.getElementById('accionNuevoCliente').addEventListener('click', (e) => {

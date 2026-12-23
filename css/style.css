@@ -1544,3 +1544,13 @@ nav.con-indicador a {
 .btn.btn-peligro:hover {
     filter: brightness(1.12);
 }
+
+/* Panel "Pendientes por cobro" sin datos o con más filas de las visibles */
+.cobros-vacio,
+.cobros-mas {
+    color: var(--salvia);
+    font-size: 0.9rem;
+    text-align: center;
+    list-style: none;
+}
+.cobros-vacio[hidden] { display: none; }
