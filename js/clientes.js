@@ -38,6 +38,37 @@ function iniciar() {
     // donde "mascotas" es un número que calculamos aquí.
     let clientes = []
 
+    // ---------- Búsqueda y orden ----------
+    const buscador = document.getElementById('buscador')
+    const selectorOrden = document.getElementById('orden')
+
+    // Quita tildes y mayúsculas: "Gómez" y "gomez" se consideran iguales.
+    // normalize('NFD') separa la letra de su tilde y el replace borra las tildes sueltas.
+    const limpiar = (texto) =>
+        String(texto ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+
+    // Un cliente coincide si CADA palabra escrita aparece en alguno de sus datos
+    // (así "ana 300" encuentra a Ana con teléfono 300...). También se busca por nombre de ejemplar.
+    function coincide(c, palabras) {
+        const datos = limpiar([
+            c.nombre_completo, c.documento, c.telefono, c.email,
+            ...c.ejemplares.map((m) => m['nombre paciente']),
+        ].join(' '))
+        return palabras.every((p) => datos.includes(p))
+    }
+
+    const ordenar = {
+        az: (a, b) => limpiar(a.nombre_completo ?? a.documento).localeCompare(limpiar(b.nombre_completo ?? b.documento)),
+        za: (a, b) => ordenar.az(b, a),
+        reciente: (a, b) => new Date(b.created_at) - new Date(a.created_at),
+    }
+
+    // Lista que realmente se dibuja: los clientes filtrados y ordenados
+    function clientesVisibles() {
+        const palabras = limpiar(buscador.value).split(/\s+/).filter(Boolean)
+        return clientes.filter((c) => coincide(c, palabras)).sort(ordenar[selectorOrden.value])
+    }
+
     async function cargarClientes() {
         // Las dos consultas son independientes: se lanzan a la vez y se espera a que terminen ambas
         const [resClientes, resMascotas] = await Promise.all([
@@ -79,16 +110,22 @@ function iniciar() {
             const f = new Date(c.created_at)
             return f.getMonth() === hoy.getMonth() && f.getFullYear() === hoy.getFullYear()
         }).length
-        resumenLista.textContent =
-            clientes.length === 1 ? 'Mostrando 1 cliente' : `Mostrando ${clientes.length} clientes`
 
-        if (clientes.length === 0) {
-            cuerpoTabla.innerHTML =
-                '<tr><td colspan="7" data-label="" class="sin-resultados">Aún no hay clientes. Usa “Nuevo cliente” para crear el primero.</td></tr>'
+        const visibles = clientesVisibles()
+        const filtrando = buscador.value.trim() !== ''
+        resumenLista.textContent = filtrando
+            ? `Mostrando ${visibles.length} de ${clientes.length} clientes`
+            : clientes.length === 1 ? 'Mostrando 1 cliente' : `Mostrando ${clientes.length} clientes`
+
+        if (visibles.length === 0) {
+            const mensaje = filtrando
+                ? 'Ningún cliente coincide con la búsqueda.'
+                : 'Aún no hay clientes. Usa “Nuevo cliente” para crear el primero.'
+            cuerpoTabla.innerHTML = `<tr><td colspan="7" data-label="" class="sin-resultados">${mensaje}</td></tr>`
             return
         }
 
-        cuerpoTabla.innerHTML = clientes.map((c) => {
+        cuerpoTabla.innerHTML = visibles.map((c) => {
             const nombre = c.nombre_completo ?? c.documento   // si no tiene nombre, se muestra el documento
             return `
             <tr data-documento="${escapar(c.documento)}">
@@ -111,6 +148,10 @@ function iniciar() {
         // Los iconos nuevos son etiquetas <i data-lucide>: hay que pedirle a Lucide que los dibuje
         if (window.lucide) lucide.createIcons()
     }
+
+    // 'input' se dispara con cada letra (y al pulsar la X del campo de búsqueda); 'change' al elegir otro orden
+    buscador.addEventListener('input', pintarTabla)
+    selectorOrden.addEventListener('change', pintarTabla)
 
     // ---------- 4. Ventana "Ejemplares del cliente" ----------
     const edadTexto = (iso) => {
