@@ -7,6 +7,8 @@
     <link rel="preconnect" href="https://unpkg.com" crossorigin>
     <link rel="preconnect" href="https://esm.sh" crossorigin>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/modal.css">
+    <link rel="stylesheet" href="css/configuracion.css">
     <link rel="stylesheet" href="css/responsive.css">
     <script type="module" src="js/responsive.js"></script>
     <title>Configuración</title>
@@ -54,19 +56,150 @@
                 </div>
             </header>
 
-            <section class="vidrio panel construccion">
-                <img class="construccion-img" src="assets/en-construccion.png" alt="Ilustración de una persona tendiendo ropa">
-                <div class="construccion-texto">
-                    <h2><i data-lucide="hammer" class="icono"></i>Aún estoy trabajando en esto</h2>
-                    <p>Pero pronto estará listo.</p>
-                </div>
-            </section>
+            <div class="config">
+
+                <!-- ===== 1. Datos que salen en el encabezado de la factura ===== -->
+                <form class="vidrio panel config-bloque" id="formEmisor" novalidate>
+                    <h2><i data-lucide="id-card" class="icono"></i>Datos del profesional</h2>
+                    <p class="config-nota">Aparecen en el encabezado de cada factura.</p>
+
+                    <div class="form-grid">
+                        <div class="campo campo-ancho">
+                            <label for="cfgNombreComercial">Nombre comercial</label>
+                            <input type="text" id="cfgNombreComercial" name="nombre_comercial" maxlength="120"
+                                   placeholder="Ej: Federico Arango V. Médico Veterinario">
+                        </div>
+                        <div class="campo">
+                            <label for="cfgResponsable">Nombre del profesional</label>
+                            <input type="text" id="cfgResponsable" name="responsable" maxlength="120" autocomplete="name">
+                        </div>
+                        <div class="campo">
+                            <label for="cfgTarjeta">Tarjeta profesional (T.P.)</label>
+                            <input type="text" id="cfgTarjeta" maxlength="30" placeholder="Ej: 39635">
+                        </div>
+                        <div class="campo">
+                            <label for="cfgCedula">Cédula</label>
+                            <input type="text" id="cfgCedula" maxlength="30" inputmode="numeric" placeholder="Ej: 71.123.456">
+                        </div>
+                        <div class="campo">
+                            <label for="cfgTelefono">Teléfono</label>
+                            <input type="tel" id="cfgTelefono" name="telefono" maxlength="30" autocomplete="tel" placeholder="Ej: 311 6333827">
+                        </div>
+                        <div class="campo campo-ancho">
+                            <label for="cfgCorreo">Correo</label>
+                            <input type="email" id="cfgCorreo" name="correo" maxlength="120" autocomplete="email" placeholder="correo@ejemplo.com">
+                        </div>
+                    </div>
+
+                    <p class="form-error" data-error hidden role="alert"></p>
+                    <p class="form-ok" data-ok hidden role="status"></p>
+                    <div class="modal-pie">
+                        <button type="submit" class="btn"><i data-lucide="save" class="icono"></i>Guardar datos</button>
+                    </div>
+                </form>
+
+                <!-- ===== 2. Cuentas y medios de pago ===== -->
+                <form class="vidrio panel config-bloque" id="formPagos" novalidate>
+                    <h2><i data-lucide="landmark" class="icono"></i>Cuentas para transferir</h2>
+                    <p class="config-nota">Salen al pie de la factura para que el cliente sepa dónde pagar.</p>
+
+                    <div id="listaCuentas" class="lista-cuentas"></div>
+                    <p class="config-nota" id="sinCuentas" hidden>Aún no hay cuentas. Agrega la primera.</p>
+
+                    <button type="button" class="btn btn-secundario" id="btnAgregarCuenta">
+                        <i data-lucide="plus" class="icono"></i>Agregar cuenta
+                    </button>
+
+                    <div class="campo config-notas">
+                        <label for="cfgNotasPago">Texto adicional (opcional)</label>
+                        <textarea id="cfgNotasPago" rows="3" maxlength="400"
+                                  placeholder="Ej: Envía el comprobante por WhatsApp al 311 6333827"></textarea>
+                    </div>
+
+                    <p class="config-previa-titulo">Así se verá en la factura</p>
+                    <div class="config-previa" id="previaPagos"></div>
+
+                    <p class="form-error" data-error hidden role="alert"></p>
+                    <p class="form-ok" data-ok hidden role="status"></p>
+                    <div class="modal-pie">
+                        <button type="submit" class="btn"><i data-lucide="save" class="icono"></i>Guardar cuentas</button>
+                    </div>
+                </form>
+
+                <!-- ===== 3. Numeración ===== -->
+                <form class="vidrio panel config-bloque" id="formNumeracion" novalidate>
+                    <h2><i data-lucide="hash" class="icono"></i>Numeración de facturas</h2>
+                    <p class="config-nota">
+                        Cada factura generada toma el siguiente número. Cambia el consecutivo solo si, por ejemplo,
+                        borraste facturas de prueba y quieres volver a empezar en 1.
+                    </p>
+
+                    <div class="form-grid">
+                        <div class="campo">
+                            <label for="cfgPrefijo">Prefijo</label>
+                            <input type="text" id="cfgPrefijo" name="prefijo" maxlength="10" placeholder="Ej: FV">
+                        </div>
+                        <div class="campo">
+                            <label for="cfgConsecutivo">Próximo número</label>
+                            <input type="number" id="cfgConsecutivo" name="consecutivo_actual" min="1" step="1" inputmode="numeric">
+                        </div>
+                    </div>
+                    <p class="config-nota" id="ejemploNumero"></p>
+
+                    <p class="form-error" data-error hidden role="alert"></p>
+                    <p class="form-ok" data-ok hidden role="status"></p>
+                    <div class="modal-pie">
+                        <button type="submit" class="btn"><i data-lucide="save" class="icono"></i>Guardar numeración</button>
+                    </div>
+                </form>
+
+                <!-- ===== 4. Cambiar la clave ===== -->
+                <form class="vidrio panel config-bloque" id="formClave" novalidate>
+                    <h2><i data-lucide="key-round" class="icono"></i>Cambiar mi clave</h2>
+                    <p class="config-nota">Cuenta: <strong id="cuentaCorreo">—</strong></p>
+
+                    <div class="form-grid">
+                        <div class="campo campo-ancho">
+                            <label for="claveActual">Clave actual</label>
+                            <input type="password" id="claveActual" autocomplete="current-password">
+                        </div>
+                        <div class="campo">
+                            <label for="claveNueva">Clave nueva</label>
+                            <input type="password" id="claveNueva" minlength="8" autocomplete="new-password">
+                        </div>
+                        <div class="campo">
+                            <label for="claveRepetida">Repite la clave nueva</label>
+                            <input type="password" id="claveRepetida" minlength="8" autocomplete="new-password">
+                        </div>
+                    </div>
+                    <p class="config-nota">Mínimo 8 caracteres.</p>
+
+                    <p class="form-error" data-error hidden role="alert"></p>
+                    <p class="form-ok" data-ok hidden role="status"></p>
+                    <div class="modal-pie">
+                        <button type="submit" class="btn"><i data-lucide="lock" class="icono"></i>Cambiar clave</button>
+                    </div>
+                </form>
+
+            </div>
 
         </main>
     </div>
 
+    <!-- Ventana de confirmación (la usa js/confirmar.js) -->
+    <dialog class="modal modal-chico" id="modalConfirmar" aria-labelledby="textoConfirmar">
+        <form method="dialog" class="modal-cuerpo">
+            <p class="confirmar-texto" id="textoConfirmar"></p>
+            <div class="modal-pie">
+                <button type="submit" value="no" class="btn btn-secundario">Cancelar</button>
+                <button type="submit" value="si" class="btn" id="btnConfirmarSi">Aceptar</button>
+            </div>
+        </form>
+    </dialog>
+
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
     <script>lucide.createIcons();</script>
     <script type="module" src="js/salir.js"></script>
+    <script type="module" src="js/configuracion.js"></script>
 </body>
 </html>
