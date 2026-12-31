@@ -57,6 +57,48 @@ function iniciar() {
         return palabras.every((p) => datos.includes(p))
     }
 
+    // ---------- Paginación ----------
+    const POR_PAGINA = 10
+    let pagina = 1        // página que se está viendo (empieza en 1)
+    const contenedorPaginas = document.getElementById('paginacion')
+
+    // Números a mostrar: siempre la primera, la última y la actual con sus vecinas; el resto se resume en "…"
+    // Ej. con 30 páginas estando en la 15:  1 … 14 15 16 … 30
+    function numerosVisibles(total) {
+        const nums = new Set([1, total, pagina - 1, pagina, pagina + 1].filter((n) => n >= 1 && n <= total))
+        const orden = [...nums].sort((a, b) => a - b)
+        const salida = []
+        orden.forEach((n, i) => {
+            if (i > 0 && n - orden[i - 1] > 1) salida.push('…')
+            salida.push(n)
+        })
+        return salida
+    }
+
+    function pintarPaginacion(total) {
+        // Con una sola página no hace falta mostrar controles
+        if (total <= 1) { contenedorPaginas.innerHTML = ''; return }
+
+        const boton = (contenido, destino, extra = '') =>
+            `<button type="button" class="pag ${extra}" data-pagina="${destino}">${contenido}</button>`
+
+        contenedorPaginas.innerHTML =
+            `<button type="button" class="pag" data-pagina="${pagina - 1}" aria-label="Página anterior" ${pagina === 1 ? 'disabled' : ''}><i data-lucide="chevron-left" class="icono"></i></button>` +
+            numerosVisibles(total).map((n) => n === '…'
+                ? '<span class="puntos">…</span>'
+                : boton(n, n, n === pagina ? 'activa' : '')
+            ).join('') +
+            `<button type="button" class="pag" data-pagina="${pagina + 1}" aria-label="Página siguiente" ${pagina === total ? 'disabled' : ''}><i data-lucide="chevron-right" class="icono"></i></button>`
+    }
+
+    // Un solo oyente para todos los botones (delegación): data-pagina dice a qué página ir
+    contenedorPaginas.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-pagina]')
+        if (!b || b.disabled) return
+        pagina = Number(b.dataset.pagina)
+        pintarTabla()
+    })
+
     const ordenar = {
         az: (a, b) => limpiar(a.nombre_completo ?? a.documento).localeCompare(limpiar(b.nombre_completo ?? b.documento)),
         za: (a, b) => ordenar.az(b, a),
@@ -111,11 +153,19 @@ function iniciar() {
             return f.getMonth() === hoy.getMonth() && f.getFullYear() === hoy.getFullYear()
         }).length
 
-        const visibles = clientesVisibles()
+        const todos = clientesVisibles()
+        const totalPaginas = Math.max(1, Math.ceil(todos.length / POR_PAGINA))
+        pagina = Math.min(pagina, totalPaginas)     // si se borró el último cliente de la página, se retrocede
+        const visibles = todos.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA)
+        pintarPaginacion(totalPaginas)
         const filtrando = buscador.value.trim() !== ''
-        resumenLista.textContent = filtrando
-            ? `Mostrando ${visibles.length} de ${clientes.length} clientes`
-            : clientes.length === 1 ? 'Mostrando 1 cliente' : `Mostrando ${clientes.length} clientes`
+        const desde = (pagina - 1) * POR_PAGINA + 1
+        const rango = todos.length <= POR_PAGINA ? `${todos.length}` : `${desde}–${desde + visibles.length - 1}`
+        resumenLista.textContent = todos.length === 0 ? 'Mostrando 0 clientes'
+            : todos.length === 1 ? 'Mostrando 1 cliente'
+            : filtrando ? `Mostrando ${rango} de ${todos.length} resultados (${clientes.length} clientes en total)`
+            : todos.length <= POR_PAGINA ? `Mostrando ${todos.length} clientes`
+            : `Mostrando ${rango} de ${todos.length} clientes`
 
         if (visibles.length === 0) {
             const mensaje = filtrando
@@ -150,8 +200,10 @@ function iniciar() {
     }
 
     // 'input' se dispara con cada letra (y al pulsar la X del campo de búsqueda); 'change' al elegir otro orden
-    buscador.addEventListener('input', pintarTabla)
-    selectorOrden.addEventListener('change', pintarTabla)
+    // Al cambiar la búsqueda o el orden se vuelve a la página 1
+    const reiniciar = () => { pagina = 1; pintarTabla() }
+    buscador.addEventListener('input', reiniciar)
+    selectorOrden.addEventListener('change', reiniciar)
 
     // ---------- 4. Ventana "Ejemplares del cliente" ----------
     const edadTexto = (iso) => {

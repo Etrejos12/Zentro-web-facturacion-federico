@@ -1575,3 +1575,19 @@ nav.con-indicador a {
         grid-column: 1 / -1;            /* el buscador ocupa toda la fila; los dos selectores quedan lado a lado */
     }
 }
+
+/* Botones de página: el desactivado (anterior en la 1, siguiente en la última) se ve apagado */
+.pag:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.pag:disabled:hover {
+    background: rgba(154, 165, 143, 0.14);
+}
+
+@media (max-width: 520px) {
+    .paginacion {
+        flex-wrap: wrap;
+    }
+}
