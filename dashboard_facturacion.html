@@ -153,16 +153,14 @@
 
                         <div class="campo">
                             <label for="filtroPeriodo">Periodo</label>
-                            <select id="filtroPeriodo">
-                                <option>Noviembre 2026</option>
-                                <option>Octubre 2026</option>
-                            </select>
+                            <select id="filtroPeriodo"></select>
                         </div>
 
                         <div class="campo">
                             <label for="filtroEstado">Estado</label>
                             <select id="filtroEstado">
                                 <option value="todos">Todos</option>
+                                <option value="borrador">Borrador</option>
                                 <option value="pendiente">Pendiente</option>
                                 <option value="pagada">Pagada</option>
                             </select>
@@ -170,6 +168,9 @@
 
                         <button type="submit" class="btn btn-grande">
                             <i data-lucide="filter" class="icono"></i>Aplicar filtros
+                        </button>
+                        <button type="reset" class="btn btn-grande btn-secundario">
+                            <i data-lucide="x" class="icono"></i>Limpiar filtros
                         </button>
                     </form>
                 </aside>
@@ -192,7 +193,9 @@
                         <option value="pendiente">Pendientes</option>
                         <option value="pagada">Pagadas</option>
                     </select>
+                    <select id="periodoTodas" aria-label="Filtrar por periodo"></select>
                 </div>
+                <p class="contador-lista" id="contadorTodas"></p>
 
                 <div class="tabla-scroll">
                     <table class="tabla" id="tablaTodas">

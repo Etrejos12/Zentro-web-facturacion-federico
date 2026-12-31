@@ -78,10 +78,9 @@ export function iniciarLista({ alVer, alContinuar }) {
             </tr>`
     }
 
+    // Redibuja las dos tablas aplicando los filtros que estén puestos en pantalla
     function pintar() {
-        tbodyRecientes.innerHTML = facturas.slice(0, 5).map(filaHtml).join('')
-        tbodyTodas.innerHTML = facturas.map(filaHtml).join('')
-        if (window.lucide) lucide.createIcons()
+        llenarPeriodos()
         filtrarResumen()
         filtrarTodas()
     }
@@ -105,43 +104,83 @@ export function iniciarLista({ alVer, alContinuar }) {
     }
 
     // ---------- Buscar y filtrar ----------
-    // Oculta las filas que no coinciden con el texto o el estado; devuelve cuántas quedan visibles.
-    function filtrar(tbody, texto, estado) {
-        let visibles = 0
-        tbody.querySelectorAll('tr').forEach((fila) => {
-            const coincideTexto = fila.textContent.toLowerCase().includes(texto.toLowerCase().trim())
-            const coincideEstado = estado === 'todos' || fila.dataset.estado === estado
-            fila.hidden = !(coincideTexto && coincideEstado)
-            if (!fila.hidden) visibles++
-        })
-        return visibles
+    // Los filtros se aplican sobre los DATOS (el arreglo "facturas"), no sobre las filas ya dibujadas:
+    // así el Resumen también encuentra facturas que no están entre las 5 más recientes.
+
+    // Quita tildes y mayúsculas: "Gómez" y "gomez" son iguales
+    const limpiar = (texto) =>
+        String(texto ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+
+    // "2026-11" -> "Noviembre 2026"
+    function nombrePeriodo(aaaamm) {
+        const [a, m] = aaaamm.split('-').map(Number)
+        const mes = new Date(a, m - 1, 1).toLocaleDateString('es-CO', { month: 'long' })
+        return `${mes.charAt(0).toUpperCase()}${mes.slice(1)} ${a}`
     }
 
+    // Llena los dos selectores de periodo con los meses en los que hay facturas (el más reciente primero)
+    // y conserva la opción elegida si sigue existiendo.
+    function llenarPeriodos() {
+        const meses = [...new Set(facturas.map((f) => String(f.fecha_emision ?? '').slice(0, 7)).filter(Boolean))]
+            .sort().reverse()
+        const opciones = '<option value="todos">Todos los periodos</option>' +
+            meses.map((m) => `<option value="${m}">${nombrePeriodo(m)}</option>`).join('')
+
+        for (const id of ['filtroPeriodo', 'periodoTodas']) {
+            const select = document.getElementById(id)
+            const elegido = select.value
+            select.innerHTML = opciones
+            select.value = meses.includes(elegido) ? elegido : 'todos'
+        }
+    }
+
+    // Facturas que cumplen texto + estado + periodo (las tres condiciones a la vez)
+    function aplicarFiltros(texto, estado, periodo) {
+        // Cada palabra escrita debe aparecer en alguno de los datos: "ana 0005" encuentra FV-0005 de Ana
+        const palabras = limpiar(texto).split(/\s+/).filter(Boolean)
+        return facturas.filter((f) => {
+            const datos = limpiar(`${f.estado === 'borrador' ? 'sin numero' : f.numero_factura} ${f.cliente} ${f.ejemplar}`)
+            return palabras.every((p) => datos.includes(p))
+                && (estado === 'todos' || f.estado === estado)
+                && (periodo === 'todos' || String(f.fecha_emision ?? '').startsWith(periodo))
+        })
+    }
+
+    const valor = (id) => document.getElementById(id).value
+
     function filtrarResumen() {
-        const visibles = filtrar(
-            tbodyRecientes,
-            document.getElementById('buscarFactura').value,
-            document.getElementById('filtroEstado').value
-        )
-        sinResultados.hidden = visibles > 0
+        const hayFiltro = valor('buscarFactura').trim() !== '' || valor('filtroEstado') !== 'todos' || valor('filtroPeriodo') !== 'todos'
+        const encontradas = aplicarFiltros(valor('buscarFactura'), valor('filtroEstado'), valor('filtroPeriodo'))
+        // Sin filtros el Resumen muestra solo las 5 más recientes; con filtros, todas las que coincidan
+        tbodyRecientes.innerHTML = (hayFiltro ? encontradas : encontradas.slice(0, 5)).map(filaHtml).join('')
+        sinResultados.hidden = encontradas.length > 0
+        if (window.lucide) lucide.createIcons()
     }
 
     function filtrarTodas() {
-        const visibles = filtrar(
-            tbodyTodas,
-            document.getElementById('buscarTodas').value,
-            document.getElementById('estadoTodas').value
-        )
-        sinResultadosTodas.hidden = visibles > 0
+        const encontradas = aplicarFiltros(valor('buscarTodas'), valor('estadoTodas'), valor('periodoTodas'))
+        tbodyTodas.innerHTML = encontradas.map(filaHtml).join('')
+        sinResultadosTodas.hidden = encontradas.length > 0
+        document.getElementById('contadorTodas').textContent =
+            encontradas.length === facturas.length
+                ? `${facturas.length} ${facturas.length === 1 ? 'factura' : 'facturas'}`
+                : `Mostrando ${encontradas.length} de ${facturas.length} facturas`
+        if (window.lucide) lucide.createIcons()
     }
 
+    // 'input' = cada letra escrita; 'change' = al elegir otra opción en un <select>
     document.getElementById('buscarFactura').addEventListener('input', filtrarResumen)
+    document.getElementById('filtroEstado').addEventListener('change', filtrarResumen)
+    document.getElementById('filtroPeriodo').addEventListener('change', filtrarResumen)
     document.getElementById('formFiltros').addEventListener('submit', (e) => {
         e.preventDefault()
         filtrarResumen()
     })
+    document.getElementById('formFiltros').addEventListener('reset', () => setTimeout(filtrarResumen))   // "Limpiar": el reset vacía los campos y luego se vuelve a filtrar
+
     document.getElementById('buscarTodas').addEventListener('input', filtrarTodas)
     document.getElementById('estadoTodas').addEventListener('change', filtrarTodas)
+    document.getElementById('periodoTodas').addEventListener('change', filtrarTodas)
 
     // ---------- Botones de cada fila ----------
     // Un solo detector por tabla (delegación de eventos): data-accion dice qué botón se pulsó

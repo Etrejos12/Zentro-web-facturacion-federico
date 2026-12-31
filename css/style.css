@@ -1271,7 +1271,7 @@ a.btn:hover {
 
 .filtros-facturas {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 220px;
+    grid-template-columns: minmax(0, 1fr) 200px 200px;
     gap: 12px;
     margin-bottom: 16px;
 }
@@ -1554,3 +1554,24 @@ nav.con-indicador a {
     list-style: none;
 }
 .cobros-vacio[hidden] { display: none; }
+
+/* Contador "Mostrando X de Y facturas" y botón de limpiar filtros */
+.contador-lista {
+    margin: -4px 0 12px;
+    color: var(--salvia);
+    font-size: 0.85rem;
+}
+
+#formFiltros .btn-secundario {
+    margin-top: 10px;
+}
+
+@media (max-width: 760px) {
+    .filtros-facturas {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .filtros-facturas input {
+        grid-column: 1 / -1;            /* el buscador ocupa toda la fila; los dos selectores quedan lado a lado */
+    }
+}
